@@ -15,7 +15,7 @@ x-service: &service
 
 x-backend: &backend
   <<: *service
-  image: makeplane/plane-backend:v1.5.3
+  image: ghcr.io/plivix-technologies/plane:backend-c3dd01f8a0178a6505ca59bfe15c46adce046903
   environment:
     WEB_URL: https://${APP_DOMAIN:?e.g. plane.example.com}
     CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN}
@@ -65,22 +65,22 @@ services:
 
   plane-web:
     <<: *service
-    image: makeplane/plane-frontend:v1.5.3
+    image: ghcr.io/plivix-technologies/plane:frontend-c3dd01f8a0178a6505ca59bfe15c46adce046903
     mem_limit: 128m
 
   plane-admin:
     <<: *service
-    image: makeplane/plane-admin:v1.5.3
+    image: ghcr.io/plivix-technologies/plane:admin-c3dd01f8a0178a6505ca59bfe15c46adce046903
     mem_limit: 128m
 
   plane-space:
     <<: *service
-    image: makeplane/plane-space:v1.5.3
+    image: ghcr.io/plivix-technologies/plane:space-c3dd01f8a0178a6505ca59bfe15c46adce046903
     mem_limit: 384m
 
   plane-live:
     <<: *service
-    image: makeplane/plane-live:v1.5.3
+    image: ghcr.io/plivix-technologies/plane:live-c3dd01f8a0178a6505ca59bfe15c46adce046903
     stop_grace_period: 30s
     environment:
       API_BASE_URL: http://plane-api:8000
