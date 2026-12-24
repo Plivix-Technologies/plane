@@ -29,30 +29,30 @@ type TAuthHeader = {
 const Titles = {
   [EAuthModes.SIGN_IN]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Your team's work, in one place.",
+      subHeader: "Welcome back to Plivix Tasks.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Your team's work, in one place.",
+      subHeader: "Welcome back to Plivix Tasks.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Your team's work, in one place.",
+      subHeader: "Welcome back to Plivix Tasks.",
     },
   },
   [EAuthModes.SIGN_UP]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Your team's work, in one place.",
+      subHeader: "Create your Plivix Tasks account.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Your team's work, in one place.",
+      subHeader: "Create your Plivix Tasks account.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Your team's work, in one place.",
+      subHeader: "Create your Plivix Tasks account.",
     },
   },
 };

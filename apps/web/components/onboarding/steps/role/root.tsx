@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+// oxlint-disable no-unneeded-ternary, no-unused-expressions -- as in Plane's own code
+
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -97,7 +99,7 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What's your role?" description="Let's set up Plane for how you work." />
+      <CommonOnboardingHeader title="What's your role?" description="Let's set up Plivix Tasks for how you work." />
       {/* Role Selection */}
       <fieldset className="flex min-w-0 flex-col gap-3">
         <legend className="mb-3 text-body-sm-semibold text-placeholder">Select one</legend>

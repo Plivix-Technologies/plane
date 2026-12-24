@@ -15,6 +15,16 @@ to get its source, which this public repository does). Never commit a password o
 To go back to an earlier version, revert the commit on `plivix`. A change to the database
 (a Django migration) isn't undone by that.
 
+## The Plivix look
+
+- Colors and font: `packages/tailwind-config/plivix.css`, which only changes token values.
+- Logo: `packages/blocks/src/icons/brand/plane-logo.tsx` and `plane-lockup.tsx`. Icons are PNG files
+  in `apps/*/app/assets/favicon`, `apps/web/app/assets/icons` and `apps/web/public/icons`.
+- Name: `packages/constants/src/metadata.ts`. `packages/i18n/src/core/instance.ts` puts it in all
+  translated texts, so the translation files stay as Plane ships them.
+- Keep the copyright headers, `LICENSE`, `COPYRIGHT.txt`, and the "Source code" links on the
+  sign-in page and in the top bar. The AGPL asks for them.
+
 ## Taking a newer Plane
 
 ```bash

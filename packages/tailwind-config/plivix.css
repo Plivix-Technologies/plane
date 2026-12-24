@@ -1,0 +1,148 @@
+/*
+ * The Plivix look: indigo #2c2163, lavender #d3cbff, and the Onest font, as in Plivix ERP.
+ * Only token values change here, so a newer Plane or propel release can be merged without
+ * touching this file. The high-contrast and custom themes keep their own colors.
+ */
+@theme {
+  --font-heading:
+    "Onest Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-body:
+    "Onest Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+@layer base {
+  :root:where(:not([data-theme*="dark"], [data-theme*="contrast"], [data-custom-theme="true"])) {
+    --neutral-100: oklch(0.992 0.003 292);
+    --neutral-200: oklch(0.98 0.005 292);
+    --neutral-300: oklch(0.9666 0.008 292);
+    --neutral-400: oklch(0.9475 0.0125 292);
+    --neutral-500: oklch(0.9179 0.0163 292);
+    --neutral-600: oklch(0.885 0.019 292);
+    --neutral-700: oklch(0.85 0.021 292);
+    --neutral-800: oklch(0.6 0.034 292);
+    --neutral-900: oklch(0.5288 0.0375 292);
+    --neutral-1000: oklch(0.44 0.036 292);
+    --neutral-1100: oklch(0.335 0.03 292);
+    --neutral-1200: oklch(0.2385 0.0229 292);
+    --neutral-black: oklch(0.1822 0.0143 292);
+
+    --brand-50: oklch(0.985 0.008 293);
+    --brand-100: oklch(0.975 0.013 293);
+    --brand-200: oklch(0.955 0.024 293);
+    --brand-300: oklch(0.925 0.04 292);
+    --brand-400: oklch(0.8657 0.0719 292);
+    --brand-500: oklch(0.78 0.11 289);
+    --brand-600: oklch(0.654 0.1528 286.6);
+    --brand-700: oklch(0.5271 0.1968 283.4);
+    --brand-800: oklch(0.45 0.17 284);
+    --brand-900: oklch(0.3736 0.1279 285.3);
+    --brand-1000: oklch(0.34 0.12 285.3);
+    --brand-1100: oklch(0.27 0.095 285.3);
+    --brand-1200: oklch(0.22 0.075 285.3);
+    --brand-default: #2c2163;
+  }
+
+  :root:where([data-theme="dark"]:not([data-custom-theme="true"])) {
+    --neutral-black: oklch(0.1822 0.0143 292);
+    --neutral-100: oklch(0.223 0.0174 292);
+    --neutral-200: oklch(0.242 0.019 292);
+    --neutral-300: oklch(0.262 0.02 292);
+    --neutral-400: oklch(0.285 0.021 292);
+    --neutral-500: oklch(0.325 0.023 292);
+    --neutral-600: oklch(0.365 0.025 292);
+    --neutral-700: oklch(0.425 0.028 292);
+    --neutral-800: oklch(0.61 0.035 292);
+    --neutral-900: oklch(0.69 0.032 292);
+    --neutral-1000: oklch(0.77 0.026 292);
+    --neutral-1100: oklch(0.85 0.019 292);
+    --neutral-1200: oklch(0.9492 0.0107 292);
+
+    --brand-50: oklch(0.21 0.045 288);
+    --brand-100: oklch(0.229 0.0583 288);
+    --brand-200: oklch(0.275 0.08 287);
+    --brand-300: oklch(0.33 0.105 286);
+    --brand-400: oklch(0.39 0.13 285.3);
+    --brand-500: oklch(0.46 0.15 284.5);
+    --brand-600: oklch(0.56 0.17 284);
+    --brand-700: oklch(0.654 0.1528 286.6);
+    --brand-800: oklch(0.74 0.12 289);
+    --brand-900: oklch(0.8657 0.0719 292);
+    --brand-1000: oklch(0.915 0.045 292);
+    --brand-1100: oklch(0.955 0.024 293);
+    --brand-1200: oklch(0.98 0.01 293);
+    --brand-default: #8b7fe8;
+
+    /* Lighter violet for text on a dark page */
+    --txt-accent-primary: var(--brand-800);
+    --txt-accent-secondary: var(--brand-900);
+    --txt-icon-accent-primary: var(--brand-800);
+    --txt-link-primary: var(--brand-800);
+    --txt-link-primary-hover: var(--brand-900);
+  }
+}
+
+/* The frame around a workspace (top bar, rail, and sidebar) is indigo in every theme. */
+@layer components {
+  .plivix-frame,
+  .plivix-chrome {
+    --plivix-frame: #2c2163;
+  }
+
+  [data-theme*="dark"] :is(.plivix-frame, .plivix-chrome) {
+    --plivix-frame: #1c1736;
+  }
+
+  .plivix-frame {
+    background-color: var(--plivix-frame);
+  }
+
+  .plivix-chrome {
+    --chrome-1: color-mix(in oklab, var(--plivix-frame), white 8%);
+    --chrome-2: color-mix(in oklab, var(--plivix-frame), white 14%);
+    --chrome-3: color-mix(in oklab, var(--plivix-frame), white 20%);
+    --bg-canvas: var(--plivix-frame);
+    --bg-surface-1: var(--plivix-frame);
+    --bg-surface-2: var(--chrome-1);
+    --bg-layer-1: var(--chrome-1);
+    --bg-layer-1-hover: var(--chrome-2);
+    --bg-layer-1-active: var(--chrome-3);
+    --bg-layer-1-selected: var(--chrome-3);
+    --bg-layer-2: var(--chrome-1);
+    --bg-layer-2-hover: var(--chrome-2);
+    --bg-layer-2-active: var(--chrome-3);
+    --bg-layer-2-selected: var(--chrome-3);
+    --bg-layer-3: var(--chrome-2);
+    --bg-layer-3-hover: var(--chrome-3);
+    --bg-layer-3-active: var(--chrome-3);
+    --bg-layer-3-selected: var(--chrome-3);
+    --bg-layer-transparent-hover: rgb(255 255 255 / 8%);
+    --bg-layer-transparent-active: rgb(255 255 255 / 14%);
+    --bg-layer-transparent-selected: rgb(255 255 255 / 16%);
+    --bg-accent-subtle: var(--chrome-2);
+    --border-subtle: var(--chrome-2);
+    --border-subtle-1: var(--chrome-2);
+    --border-strong: var(--chrome-3);
+    --border-strong-1: var(--chrome-3);
+    --border-accent-strong: #d3cbff;
+    --txt-primary: #fff;
+    --txt-secondary: #e6e1ff;
+    --txt-tertiary: #c4bce8;
+    --txt-placeholder: #a89fd0;
+    --txt-disabled: #8a80b5;
+    --txt-accent-primary: #d3cbff;
+    --txt-accent-secondary: #d3cbff;
+    --txt-link-primary: #d3cbff;
+    --txt-icon-primary: #fff;
+    --txt-icon-secondary: #e6e1ff;
+    --txt-icon-tertiary: #c4bce8;
+    --txt-icon-placeholder: #a89fd0;
+    --txt-icon-disabled: #8a80b5;
+    --txt-icon-accent-primary: #d3cbff;
+    --scrollbar-thumb: rgb(255 255 255 / 20%);
+    --scrollbar-thumb-hover: rgb(255 255 255 / 30%);
+    --scrollbar-thumb-active: rgb(255 255 255 / 30%);
+    color: var(--txt-primary);
+  }
+}

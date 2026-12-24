@@ -1,12 +1,12 @@
 {
-  "theme_color": "#3579f6",
+  "theme_color": "#2c2163",
   "background_color": "#ffffff",
   "display": "standalone",
   "scope": "/",
   "start_url": "/",
-  "name": "Plane | Accelerate software development with peace.",
-  "short_name": "Plane",
-  "description": "Plane accelerated the software development by order of magnitude for agencies and product companies.",
+  "name": "Plivix Tasks",
+  "short_name": "Plivix Tasks",
+  "description": "Projects, tasks, and plans at Plivix",
   "icons": [
     {
       "src": "/icon-192x192.png",

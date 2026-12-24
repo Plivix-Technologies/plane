@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+// oxlint-disable import/no-named-as-default-member -- as in Plane's own code
+
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import ICU from "i18next-icu";
@@ -15,10 +17,26 @@ import type { i18n as I18nInstance } from "i18next";
 
 export const i18nInstance: I18nInstance = i18n.createInstance();
 
+/** Shows our name instead of "Plane" in every language, without editing the translation files.
+ * Names of Plane's own paid products stay as they are. */
+const PLANE_NAME = /\bPlane\b(?! (?:AI|Pro|Business|Enterprise|One|Query|Runner)\b)/g;
+const withBrandName = (texts: unknown): unknown => {
+  if (typeof texts === "string") return texts.replace(PLANE_NAME, "Plivix Tasks");
+  if (Array.isArray(texts)) return texts.map(withBrandName);
+  if (texts && typeof texts === "object")
+    return Object.fromEntries(Object.entries(texts).map(([key, value]) => [key, withBrandName(value)]));
+  return texts;
+};
+
 i18nInstance
   .use(ICU)
   .use(initReactI18next)
-  .use(resourcesToBackend((language: string, namespace: string) => import(`../locales/${language}/${namespace}.json`)));
+  .use(
+    resourcesToBackend(async (language: string, namespace: string) => {
+      const file = await import(`../locales/${language}/${namespace}.json`);
+      return withBrandName(file.default);
+    })
+  );
 
 const initialLng =
   typeof window !== "undefined" ? localStorage.getItem(LANGUAGE_STORAGE_KEY) || FALLBACK_LANGUAGE : FALLBACK_LANGUAGE;
