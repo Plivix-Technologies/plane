@@ -1,0 +1,255 @@
+# Plane on Dokploy (Traefik in front). See README.md in this folder.
+# The domain goes to the service "plane-proxy", port 80. Names start with plane- because
+# Dokploy apps share a network, where a plain "api" or "web" could reach another app.
+#
+# The image lines are pinned. On the branch "deploy" the workflow plivix-release.yml replaces
+# makeplane/plane-<part>:<version> with the images built from this repository.
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+x-service: &service
+  restart: unless-stopped
+  logging: *logs
+
+x-backend: &backend
+  <<: *service
+  image: makeplane/plane-backend:v1.5.3
+  environment:
+    WEB_URL: https://${APP_DOMAIN:?e.g. plane.example.com}
+    CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN}
+    DEBUG: "0"
+    GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+    SECRET_KEY: ${SECRET_KEY:?}
+    LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:?}
+    DATABASE_URL: postgresql://plane:${POSTGRES_PASSWORD:?letters and digits only}@plane-db:5432/plane
+    REDIS_URL: redis://plane-redis:6379/
+    AMQP_URL: amqp://plane:${RABBITMQ_PASSWORD:?letters and digits only}@plane-mq:5672/plane
+    USE_MINIO: "1"
+    MINIO_ENDPOINT_SSL: "1"
+    AWS_REGION: ""
+    AWS_ACCESS_KEY_ID: ${MINIO_USER:?}
+    AWS_SECRET_ACCESS_KEY: ${MINIO_PASSWORD:?}
+    AWS_S3_ENDPOINT_URL: http://plane-minio:9000
+    AWS_S3_BUCKET_NAME: uploads
+    FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-10485760}
+    # Traefik and plane-proxy
+    NUM_PROXIES: "2"
+    # Only read on the very first start; after that, change it in /god-mode
+    ENABLE_SIGNUP: ${ENABLE_SIGNUP:-0}
+    # Outgoing email through the service "Mail Service". Also only read on the very first start.
+    ENABLE_SMTP: ${ENABLE_SMTP:-0}
+    EMAIL_HOST: ${EMAIL_HOST:-}
+    EMAIL_PORT: ${EMAIL_PORT:-587}
+    EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+    EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    EMAIL_FROM: ${EMAIL_FROM:-}
+    # The mail service has no TLS: it is only reachable on this server's Docker network
+    EMAIL_USE_TLS: ${EMAIL_USE_TLS:-0}
+    EMAIL_USE_SSL: ${EMAIL_USE_SSL:-0}
+
+services:
+  plane-proxy:
+    <<: *service
+    image: caddy:2.11-alpine
+    environment:
+      FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-10485760}
+      SETUP_CODE: ${SETUP_CODE:?long random, letters and digits}
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    expose: ["80"]
+    mem_limit: 128m
+    depends_on: [plane-web, plane-admin, plane-space, plane-live, plane-api]
+
+  plane-web:
+    <<: *service
+    image: makeplane/plane-frontend:v1.5.3
+    mem_limit: 128m
+
+  plane-admin:
+    <<: *service
+    image: makeplane/plane-admin:v1.5.3
+    mem_limit: 128m
+
+  plane-space:
+    <<: *service
+    image: makeplane/plane-space:v1.5.3
+    mem_limit: 384m
+
+  plane-live:
+    <<: *service
+    image: makeplane/plane-live:v1.5.3
+    stop_grace_period: 30s
+    environment:
+      API_BASE_URL: http://plane-api:8000
+      LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY}
+      REDIS_URL: redis://plane-redis:6379/
+    mem_limit: 384m
+    depends_on: [plane-redis]
+
+  plane-api:
+    <<: *backend
+    command: ./bin/docker-entrypoint-api.sh
+    mem_limit: 1g
+    # dokploy-network is where the mail service is
+    networks: [default, dokploy-network]
+    depends_on: &after-migrations
+      plane-migrator: { condition: service_completed_successfully }
+      plane-redis: { condition: service_started }
+      plane-mq: { condition: service_healthy }
+      plane-minio: { condition: service_started }
+
+  plane-worker:
+    <<: *backend
+    command: ./bin/docker-entrypoint-worker.sh
+    mem_limit: 1g
+    # dokploy-network is where the mail service is
+    networks: [default, dokploy-network]
+    depends_on: *after-migrations
+
+  plane-beat:
+    <<: *backend
+    command: ./bin/docker-entrypoint-beat.sh
+    mem_limit: 384m
+    depends_on: *after-migrations
+
+  # Before each deploy: a copy of the database in the "snapshots" volume, then the migrations.
+  # If either fails, the new version doesn't start. Old copies are never deleted here.
+  plane-snapshot:
+    image: postgres:15-alpine
+    restart: "no"
+    logging: *logs
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - snapshots:/snapshots
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        file=/snapshots/plane-$$(date -u +%Y%m%dT%H%M%SZ).dump
+        pg_dump -h plane-db -U plane -d plane -Fc -f "$$file"
+        pg_restore --list "$$file" > /dev/null
+        echo "Saved $$file"
+    mem_limit: 256m
+    depends_on:
+      plane-db: { condition: service_healthy }
+
+  plane-migrator:
+    <<: *backend
+    restart: "no"
+    command: ./bin/docker-entrypoint-migrator.sh
+    mem_limit: 768m
+    depends_on:
+      plane-snapshot: { condition: service_completed_successfully }
+
+  plane-db:
+    <<: *service
+    image: postgres:15-alpine
+    command: ["postgres", "-c", "max_connections=200"]
+    environment:
+      POSTGRES_USER: plane
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: plane
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    shm_size: 128m
+    mem_limit: 1g
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U plane -d plane"]
+      interval: 5s
+      retries: 30
+
+  plane-redis:
+    <<: *service
+    image: valkey/valkey:7.2.11-alpine
+    volumes:
+      - redisdata:/data
+    mem_limit: 256m
+
+  plane-mq:
+    <<: *service
+    image: rabbitmq:3.13.6-management-alpine
+    # The queue's files are stored under this name: without it, each redeploy starts empty
+    hostname: plane-mq
+    environment:
+      RABBITMQ_DEFAULT_USER: plane
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_DEFAULT_VHOST: plane
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      start_period: 60s
+      retries: 10
+
+  plane-minio:
+    <<: *service
+    image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+    command: server /export --console-address ":9090"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - uploads:/export
+    mem_limit: 512m
+
+networks:
+  dokploy-network:
+    external: true
+
+volumes:
+  pgdata:
+  uploads:
+  snapshots:
+  redisdata:
+  rabbitmq:
+
+configs:
+  # The routes of apps/proxy/Caddyfile.ce, plus the lock on the first admin account. When you
+  # take a newer Plane, compare the routes with that file.
+  caddyfile:
+    content: |
+      {
+        auto_https off
+        servers {
+          max_header_size 25MB
+          client_ip_headers X-Forwarded-For X-Real-IP
+          trusted_proxies static private_ranges
+        }
+      }
+      :80 {
+        request_body {
+          max_size {$$FILE_SIZE_LIMIT}
+        }
+
+        # Whoever opens /god-mode first becomes the owner. Only a browser that came through
+        # /setup/<SETUP_CODE> may create that account.
+        handle /setup/{$$SETUP_CODE} {
+          header Set-Cookie "plane_setup={$$SETUP_CODE}; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax"
+          redir * /god-mode/ 302
+        }
+        @locked {
+          path_regexp ^/api/instances/admins/sign-up/?$$
+          not header_regexp Cookie (^|;\s*)plane_setup={$$SETUP_CODE}(;|$$)
+        }
+        respond @locked "Open the setup link first." 403
+
+        redir /spaces /spaces/ permanent
+        reverse_proxy /spaces/* plane-space:3000
+        redir /god-mode /god-mode/ permanent
+        reverse_proxy /god-mode/* plane-admin:3000
+        reverse_proxy /live/* plane-live:3000
+        reverse_proxy /api/* plane-api:8000
+        reverse_proxy /auth/* plane-api:8000
+        reverse_proxy /static/* plane-api:8000
+        reverse_proxy /uploads/* plane-minio:9000
+        reverse_proxy /uploads plane-minio:9000
+        reverse_proxy /* plane-web:3000
+      }

@@ -1,0 +1,50 @@
+# Plivix's Plane on Dokploy
+
+Live at https://task.plivix.tech, Dokploy project "Plivix Products", service "Plane".
+Based on Plane v1.5.3 (Community Edition, AGPL-3.0: people who use a changed version must be able
+to get its source, which this public repository does). Never commit a password or key here.
+
+## Making a change
+
+1. Work on a branch, then merge it into `plivix`.
+2. `.github/workflows/plivix-release.yml` builds five images on GitHub's machines and pushes them to
+   `ghcr.io/plivix-technologies/plane`. The server never builds.
+3. It then writes the new image names to the branch `deploy`. Dokploy follows that branch and
+   pulls the images. Don't edit `deploy` by hand.
+
+To go back to an earlier version, revert the commit on `plivix`. A change to the database
+(a Django migration) isn't undone by that.
+
+## Taking a newer Plane
+
+```bash
+git remote add upstream https://github.com/makeplane/plane   # once
+git fetch upstream tag v1.6.0
+git switch plivix && git merge v1.6.0
+```
+
+Put the new version in the five `makeplane/plane-*` lines of `docker-compose.yml`, compare its
+`caddyfile` with `apps/proxy/Caddyfile.ce`, and compare the services with
+`deployments/cli/community/docker-compose.yml`. Then push.
+
+## Settings (Dokploy, Environment)
+
+`APP_DOMAIN`, `SECRET_KEY`, `LIVE_SERVER_SECRET_KEY`, `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD`,
+`MINIO_USER`, `MINIO_PASSWORD`, `SETUP_CODE`. Optional: `FILE_SIZE_LIMIT` in bytes (10 MB),
+`GUNICORN_WORKERS` (2), `ENABLE_SIGNUP` (0, only read on the very first start).
+
+- `POSTGRES_PASSWORD` and `RABBITMQ_PASSWORD` are only read when their volume is first created.
+- Keep a copy of `SECRET_KEY`: saved passwords in the database (such as SMTP) can't be read without it.
+- The first admin account can only be made through `https://<domain>/setup/<SETUP_CODE>`.
+
+Email goes through the Dokploy service "Mail Service": `ENABLE_SMTP=1`, `EMAIL_HOST=plivix-mail`,
+`EMAIL_PORT=587`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_FROM`. Plane copies these to its
+database on the very first start; after that, change them in `/god-mode`, Email.
+
+## Backups
+
+- Database: Dokploy, Backups tab, service `plane-db`, daily 00:00 UTC, keep 7. Restore on that tab.
+- Uploaded files: Volume Backups tab, volume `<app>_uploads`, daily 00:15 UTC, keep 7.
+- Before each deploy, `plane-snapshot` also saves the database to the `snapshots` volume on the
+  server. Those copies are never deleted automatically.
+- Never use "delete volumes" or a deploy with fresh volumes.
