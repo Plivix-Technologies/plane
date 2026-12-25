@@ -9,7 +9,7 @@ import { PlivixLoader } from "@plane/blocks/icons";
 export function LogoSpinner() {
   return (
     <div className="flex items-center justify-center">
-      <PlivixLoader className="h-14 sm:h-20" />
+      <PlivixLoader className="h-10 sm:h-14" />
     </div>
   );
 }

@@ -1,208 +1,96 @@
 /*
- * The Plivix loading mark. The logo is three walls seen in isometric view, so here it is built as
- * three real 3D slabs: they gain depth, fly apart, whirl round once, click together, and flatten
- * back into the exact logo.
+ * The Plivix loading mark. The three planes of the logo turn like the pages of one folded ribbon:
+ * the stem, then the top, then the tail folds back from the corner it shares with the top.
  *
- * Only transform and opacity are animated, so the browser's compositor runs it: it stays smooth
- * while the app's JavaScript keeps the main thread busy.
+ * Each plane is its own <svg>, and only transform and opacity move, so the browser's compositor runs
+ * the animation: it stays smooth while the app's JavaScript keeps the main thread busy.
  *
- * The rules sit in the components layer so that Tailwind classes such as h-14 win.
+ * The rules sit in the components layer so that Tailwind classes such as h-8 or text-white win.
  */
 @layer components {
   .plivix-loader {
-    --plivix-loader-front: #2c2163;
-    --plivix-loader-back: #6a5bd0;
-    --plivix-loader-top: #4a3ca0;
-    --plivix-loader-end: #a99cf5;
-    --plivix-loader-glow: #8b7fe8;
-    --plivix-loader-cycle: 3.2s;
+    --plivix-loader-cycle: 2s;
     position: relative;
     display: inline-block;
     flex: none;
-    height: 3.5rem;
+    height: 3rem;
     aspect-ratio: 674 / 1241;
-    container-type: size;
+    color: #2c2163;
   }
 
   :is(.dark, [data-theme*="dark"]) .plivix-loader {
-    --plivix-loader-front: #d3cbff;
-    --plivix-loader-back: #8b7fe8;
-    --plivix-loader-top: #f1eeff;
-    --plivix-loader-end: #6a5bd0;
+    color: #d3cbff;
   }
 
   /* A person's own theme can have any background, so the logo takes that theme's accent. */
   [data-theme="custom"] .plivix-loader {
-    --plivix-loader-front: var(--txt-accent-primary);
-    --plivix-loader-back: color-mix(in oklab, var(--txt-accent-primary), black 25%);
-    --plivix-loader-top: color-mix(in oklab, var(--txt-accent-primary), white 25%);
-    --plivix-loader-end: color-mix(in oklab, var(--txt-accent-primary), black 45%);
-    --plivix-loader-glow: var(--txt-accent-primary);
+    color: var(--txt-accent-primary);
   }
 
-  .plivix-loader span {
+  .plivix-loader > svg {
     position: absolute;
-    display: block;
-    box-sizing: border-box;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: currentColor;
+    transform-origin: var(--hinge) 0;
+    animation: plivix-loader-turn var(--plivix-loader-cycle) var(--delay) infinite both;
   }
 
-  /* 1em is 100 units of the logo's own drawing, whatever height the loader is given. */
-  .plivix-loader .plivix-loader-scene {
-    top: 50%;
-    left: 50%;
-    font-size: calc(100cqh / 12.41);
-    line-height: 0;
-    transform-style: preserve-3d;
-    transform: rotateX(-35.264deg) rotateY(-45deg);
-  }
-
-  .plivix-loader .plivix-loader-part,
-  .plivix-loader .plivix-loader-slab {
-    top: 0;
-    left: 0;
-    transform-style: preserve-3d;
-  }
-
-  .plivix-loader .plivix-loader-part {
-    animation: plivix-loader-whirl var(--plivix-loader-cycle) var(--delay) infinite both;
-  }
-
-  /* --out: how far each part flies from its place, along the wall and up or down. */
-  .plivix-loader .plivix-loader-stem {
+  /* --hinge: the plane's left edge. --close and --open: where that edge is when the plane is shut. */
+  .plivix-loader > .plivix-loader-stem {
+    --hinge: 2.967%;
+    --lean: 10deg;
+    --close: 52.226%, -5.001%;
+    --open: 0%, 0%;
     --delay: 0s;
-    --out: -1.7em, 0.7em, 0;
   }
 
-  .plivix-loader .plivix-loader-cap {
-    --delay: 0.035s;
-    --out: 0.7em, -2.6em, 0;
+  .plivix-loader > .plivix-loader-top {
+    --hinge: 36.795%;
+    --lean: 10deg;
+    --close: 60.237%, -5.769%;
+    --open: 0%, 0%;
+    --delay: 0.15s;
   }
 
-  .plivix-loader .plivix-loader-tail {
-    --delay: 0.07s;
-    --out: 2.6em, 0.6em, 0;
-  }
-
-  /* Flat at rest, so the still logo is the plain mark. */
-  .plivix-loader .plivix-loader-slab {
-    transform: scaleZ(0.001);
-    animation: plivix-loader-depth var(--plivix-loader-cycle) var(--delay) infinite both;
-  }
-
-  .plivix-loader .plivix-loader-front,
-  .plivix-loader .plivix-loader-back {
-    background: var(--plivix-loader-front);
-    backface-visibility: hidden;
-    transform: translateZ(0.75em);
-  }
-
-  .plivix-loader .plivix-loader-back {
-    background: var(--plivix-loader-back);
-    transform: translateZ(-0.75em) rotateY(180deg) scaleX(-1);
-  }
-
-  .plivix-loader .plivix-loader-side {
-    --side: var(--plivix-loader-back);
-    top: 0;
-    left: 0;
-    height: 1.5em;
-    background: var(--side);
-    /* Closes the hairline between two faces. */
-    box-shadow: 0 0 0 0.07em var(--side);
-    transform-origin: 0 0;
-  }
-
-  .plivix-loader .plivix-loader-side:nth-child(3) {
-    --side: var(--plivix-loader-top);
-  }
-
-  .plivix-loader .plivix-loader-side:nth-child(6) {
-    --side: var(--plivix-loader-end);
-  }
-
-  .plivix-loader .plivix-loader-shadow {
-    bottom: -14%;
-    left: -32%;
-    width: 164%;
-    height: 14%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, var(--plivix-loader-glow), transparent);
-    opacity: 0;
-    animation: plivix-loader-shadow var(--plivix-loader-cycle) infinite both;
+  /* The tail runs the other way: it opens from the corner it shares with the top. */
+  .plivix-loader > .plivix-loader-tail {
+    --hinge: 61.424%;
+    --lean: -10deg;
+    --close: 0%, 0%;
+    --open: 35.608%, 3.41%;
+    --delay: 0.34s;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .plivix-loader .plivix-loader-part,
-    .plivix-loader .plivix-loader-slab,
-    .plivix-loader .plivix-loader-shadow {
+    .plivix-loader > svg {
       animation: none;
     }
   }
 }
 
-@keyframes plivix-loader-whirl {
+@keyframes plivix-loader-turn {
   0%,
-  5% {
-    transform: rotateY(0deg) translate3d(0, 0, 0);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
+  8% {
+    transform: translate(0%, 0%) scaleX(1) skewY(0deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.35);
   }
-  17% {
-    transform: rotateY(-26deg) translate3d(0, 0.35em, 0);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.75, 0.6);
+  27% {
+    transform: translate(var(--close)) scaleX(0) skewY(var(--lean));
+    opacity: 0.5;
+    animation-timing-function: step-end;
   }
-  42% {
-    transform: rotateY(180deg) translate3d(var(--out));
-    animation-timing-function: cubic-bezier(0.25, 0.4, 0.3, 1);
+  27.01% {
+    transform: translate(var(--open)) scaleX(0) skewY(var(--lean));
+    opacity: 0.5;
+    animation-timing-function: cubic-bezier(0.16, 0.84, 0.3, 1);
   }
-  67% {
-    transform: rotateY(374deg) translate3d(0, 0, 0);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
-  }
-  76% {
-    transform: rotateY(356deg) translate3d(0, 0, 0);
-    animation-timing-function: ease-in-out;
-  }
-  83%,
+  60%,
   100% {
-    transform: rotateY(360deg) translate3d(0, 0, 0);
-  }
-}
-
-@keyframes plivix-loader-depth {
-  0%,
-  5% {
-    transform: scaleZ(0.001);
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-  18%,
-  64% {
-    transform: scaleZ(1);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
-  }
-  82%,
-  100% {
-    transform: scaleZ(0.001);
-  }
-}
-
-@keyframes plivix-loader-shadow {
-  0%,
-  5%,
-  85%,
-  100% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  20% {
-    opacity: 0.4;
-    transform: scale(0.9);
-  }
-  42% {
-    opacity: 0.2;
-    transform: scale(1.35);
-  }
-  67% {
-    opacity: 0.45;
-    transform: scale(1);
+    transform: translate(0%, 0%) scaleX(1) skewY(0deg);
+    opacity: 1;
   }
 }
