@@ -20,7 +20,7 @@ export const KanbanQuickAddIssueButton = observer(function KanbanQuickAddIssueBu
       onClick={onClick}
     >
       <AddOutline className="h-3.5 w-3.5" />
-      <span className="text-body-xs-medium">{isEpic ? t("epic.new") : t("issue.new")}</span>
+      <span className="text-body-sm-regular">{isEpic ? t("epic.new") : t("issue.add.label")}</span>
     </button>
   );
 });

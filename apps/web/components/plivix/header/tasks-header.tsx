@@ -65,7 +65,7 @@ import useLocalStorage from "@/hooks/use-local-storage";
 import { RepeatWatcher } from "../list/repeat-watcher";
 import { FieldFilter } from "./field-filter";
 import { ToolbarChip } from "./toolbar-chip";
-import { ViewTabs } from "./view-tabs";
+import { VIEW_COLORS, ViewIcon, ViewTabs } from "./view-tabs";
 
 const LAYOUTS = [
   { key: EIssueLayoutTypes.LIST, label: "List", Icon: ListLayoutOutline },
@@ -165,7 +165,7 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
   };
 
   const crumbClassName =
-    "flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-body-xs-medium text-secondary hover:bg-layer-transparent-hover";
+    "flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-body-sm-medium text-secondary hover:bg-layer-transparent-hover";
   const slash = <span className="shrink-0 text-body-xs-regular text-placeholder">/</span>;
   const title = listDetails?.name ?? list?.name ?? cycleDetails?.name ?? view?.name;
 
@@ -311,14 +311,14 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
             ...LAYOUTS.map(({ key, label, Icon: LayoutIcon }) => ({
               key,
               label,
-              icon: <LayoutIcon className="size-4" />,
+              icon: <ViewIcon color={VIEW_COLORS[key]} icon={LayoutIcon} />,
               isActive: !viewId && layout === key,
               onSelect: () => void openLayout(key),
             })),
             ...(moduleId || cycleId ? [] : (getProjectViews(projectId) ?? [])).map(({ id, name }) => ({
               key: id,
               label: name,
-              icon: <ViewsOutline className="size-4" />,
+              icon: <ViewIcon color="#0f9d9f" icon={ViewsOutline} />,
               isActive: id === viewId,
               onSelect: () => router.push(`${base}/views/${id}`),
             })),
@@ -330,7 +330,7 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
                 <button
                   type="button"
                   onClick={() => setIsViewModalOpen(true)}
-                  className="flex shrink-0 items-center gap-1 rounded-sm px-2 text-body-xs-medium text-tertiary hover:text-primary"
+                  className="flex shrink-0 items-center gap-1 rounded-sm px-2 text-body-sm-medium text-tertiary hover:text-primary"
                 >
                   <AddOutline className="size-4" />
                   View

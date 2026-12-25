@@ -13,7 +13,7 @@ export function StatusPill({ name, color = "#60646c", group, className }: Props)
   return (
     <span
       className={cn(
-        "inline-flex h-5.5 max-w-full min-w-0 items-center gap-1.5 rounded-sm pr-2 pl-1.5 text-caption-sm-semibold tracking-wide text-white uppercase",
+        "inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-md pr-2 pl-1.5 text-caption-md-semibold tracking-wide text-white uppercase",
         className
       )}
       // A little black keeps white text readable on light status colors, such as yellow

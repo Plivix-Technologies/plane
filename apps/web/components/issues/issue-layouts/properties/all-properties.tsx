@@ -6,7 +6,7 @@
 
 import type { ReactNode, SyntheticEvent } from "react";
 import { Fragment, useCallback, useMemo } from "react";
-import { xor } from "lodash-es";
+import { sortBy, xor } from "lodash-es";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // icons
@@ -94,13 +94,18 @@ export interface IIssueProperties {
   columns?: { key: string; width: number }[];
   /** Phone rows only: just the properties that have a value. */
   onlySet?: boolean;
-  /** Board cards only: properties without a border around them. */
+  /** Board cards only: small boxes, with the people first. */
   isCard?: boolean;
   hideStatus?: boolean;
 }
 
 const CELL_CLASSNAME =
   "border-transparent bg-transparent px-1 text-caption-md-medium hover:bg-layer-transparent-active disabled:bg-transparent";
+
+/** On a board card every property is a small box, with the people first */
+const CARD_CLASSNAME = "h-6 rounded-md border-subtle-1 bg-transparent px-1.5 text-caption-md-medium";
+const CARD_ORDER = ["assignee", "date_range", "start_date", "due_date", "priority"];
+const cardOrder = (key: string) => (CARD_ORDER.includes(key) ? CARD_ORDER.indexOf(key) : CARD_ORDER.length);
 
 export const IssueProperties = observer(function IssueProperties(props: IIssueProperties) {
   const {
@@ -118,6 +123,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
     hideStatus = false,
   } = props;
   const isPlain = !!columns || onlySet || isCard;
+  const plainClassName = isCard ? CARD_CLASSNAME : isPlain ? CELL_CLASSNAME : undefined;
   // i18n
   const { t, currentLocale } = useTranslation();
   // store hooks
@@ -281,7 +287,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         projectId={issue.project_id ?? undefined}
         disabled={isReadOnly}
         variant="pill-md"
-        className={isPlain ? CELL_CLASSNAME : undefined}
+        className={plainClassName}
         {...extra}
       />
     );
@@ -309,7 +315,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         onChange={handlePriority}
         disabled={isReadOnly}
         variant={isPlain && (!issue.priority || issue.priority === "none") ? "icon-md" : "pill-md"}
-        className={isPlain ? CELL_CLASSNAME : undefined}
+        className={plainClassName}
         {...extra}
       />
     );
@@ -343,7 +349,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         tooltipHeading={t("project_cycles.date_range")}
         weekStartsOn={userProfile?.start_of_the_week}
         variant="pill-md"
-        className={isPlain ? CELL_CLASSNAME : undefined}
+        className={plainClassName}
         {...extra}
       />
     );
@@ -353,7 +359,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
       measureKey: `${issue.start_date}~${issue.target_date}`,
       chip: chipShell(
         renderDateRange({
-          className: cn(isPlain && CELL_CLASSNAME, dueDateClassName),
+          className: cn(plainClassName, dueDateClassName),
           clearable: true,
           showTooltip: true,
         })
@@ -385,7 +391,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         tooltipHeading={t("common.order_by.start_date")}
         weekStartsOn={userProfile?.start_of_the_week}
         variant="pill-md"
-        className={isPlain ? CELL_CLASSNAME : undefined}
+        className={plainClassName}
         {...extra}
       />
     );
@@ -417,7 +423,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         tooltipHeading={t("common.order_by.due_date")}
         weekStartsOn={userProfile?.start_of_the_week}
         variant="pill-md"
-        className={isPlain ? CELL_CLASSNAME : undefined}
+        className={plainClassName}
         {...extra}
       />
     );
@@ -427,7 +433,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
       measureKey: issue.target_date ?? undefined,
       chip: chipShell(
         renderDueDate({
-          className: cn(isPlain && CELL_CLASSNAME, dueDateClassName),
+          className: cn(plainClassName, dueDateClassName),
           clearable: true,
           showTooltip: true,
         })
@@ -461,7 +467,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
           disabled={isReadOnly}
           multiple
           variant={assigneeIds.length ? "avatar-group-md" : "pill-md"}
-          className={isPlain && !assigneeIds.length ? CELL_CLASSNAME : undefined}
+          className={!assigneeIds.length ? plainClassName : undefined}
           tooltip={{ heading: t("common.assignees") }}
         />
       ),
@@ -497,7 +503,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
           onChange={handleModule}
           disabled={isReadOnly}
           variant="pill-md"
-          className={isPlain ? CELL_CLASSNAME : undefined}
+          className={plainClassName}
           {...extra}
         />
       );
@@ -526,7 +532,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
           onChange={handleCycle}
           disabled={isReadOnly}
           variant="pill-md"
-          className={isPlain ? CELL_CLASSNAME : undefined}
+          className={plainClassName}
           {...extra}
         />
       );
@@ -555,7 +561,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         projectId={issue.project_id ?? undefined}
         disabled={isReadOnly}
         variant="pill-md"
-        className={isPlain ? CELL_CLASSNAME : undefined}
+        className={plainClassName}
         {...extra}
       />
     );
@@ -752,5 +758,6 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
     );
   }
 
-  return <WorkItemPropertiesList className={className} entries={entries} />;
+  const ordered = isCard ? sortBy(entries, ({ key }) => cardOrder(key)) : entries;
+  return <WorkItemPropertiesList className={className} entries={ordered} />;
 });

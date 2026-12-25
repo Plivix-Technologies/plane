@@ -305,7 +305,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
               <Tooltip label={issue.name} layout="stacked" align="start" disabled={isCurrentBlockDragging || isMobile}>
                 <p
                   className={cn(
-                    "cursor-pointer text-body-xs-medium text-primary",
+                    "cursor-pointer text-body-sm-medium text-primary",
                     isPhone ? "line-clamp-2 break-words" : "truncate"
                   )}
                 >
@@ -313,7 +313,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                 </p>
               </Tooltip>
             </div>
-            <div className="flex shrink-0 items-center gap-2 text-caption-sm-medium text-tertiary empty:hidden">
+            <div className="flex shrink-0 items-center gap-2 text-caption-md-medium text-tertiary empty:hidden">
               {counts.map(({ key, count, label, icon: CountIcon }) => (
                 <span key={key} title={`${count} ${label}`} className="flex items-center gap-0.5">
                   <CountIcon className="size-3.5" />

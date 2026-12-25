@@ -112,7 +112,7 @@ export const HomeSidebar = observer(function HomeSidebar({ isPage = false }: { i
       <div className="flex min-h-0 flex-1 flex-col">
         <ScrollArea orientation="vertical" visibility="auto" size="sm">
           <div className="flex min-h-full w-full flex-col gap-3 overflow-x-hidden px-2 pb-4">
-            <div className="flex flex-col gap-px">
+            <div className="flex flex-col gap-0.5">
               <div className="relative">
                 <SidebarRow
                   href={`/${workspaceSlug}/notifications`}

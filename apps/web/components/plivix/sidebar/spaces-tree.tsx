@@ -551,7 +551,7 @@ const Space = observer(function Space(props: SpaceProps) {
             <button
               type="button"
               onClick={() => newList()}
-              className="flex h-7 items-center gap-2 rounded-md pl-6 text-left text-body-xs-regular text-tertiary hover:bg-layer-transparent-hover hover:text-secondary"
+              className="flex h-7 items-center gap-2 rounded-md pl-6 text-left text-body-sm-regular text-tertiary hover:bg-layer-transparent-hover hover:text-secondary"
             >
               <AddOutline className="size-4" />
               New list
@@ -602,7 +602,7 @@ export const SpacesTree = observer(function SpacesTree() {
   };
 
   return (
-    <section aria-label="Spaces" className="flex flex-col gap-px">
+    <section aria-label="Spaces" className="flex flex-col gap-0.5">
       <CreateProjectModal
         isOpen={isCreatingSpace}
         onClose={() => setIsCreatingSpace(false)}
@@ -610,7 +610,7 @@ export const SpacesTree = observer(function SpacesTree() {
       />
       {naming && <NameDialog {...naming} isOpen={isNamingOpen} onClose={() => setIsNamingOpen(false)} />}
       <div className="group/spaces flex h-7 items-center justify-between pr-1 pl-2">
-        <h2 className="text-caption-md-medium text-tertiary">Spaces</h2>
+        <h2 className="text-body-xs-medium text-tertiary">Spaces</h2>
         {canCreate && (
           <IconButton
             variant="ghost"
@@ -646,7 +646,7 @@ export const SpacesTree = observer(function SpacesTree() {
         <button
           type="button"
           onClick={() => setIsCreatingSpace(true)}
-          className="flex h-8 items-center gap-2 rounded-md pl-2 text-left text-body-xs-regular text-tertiary hover:bg-layer-transparent-hover hover:text-secondary md:h-7"
+          className="flex h-8 items-center gap-2 rounded-md pl-2 text-left text-body-sm-regular text-tertiary hover:bg-layer-transparent-hover hover:text-secondary md:h-7"
         >
           <AddOutline className="size-4" />
           New space

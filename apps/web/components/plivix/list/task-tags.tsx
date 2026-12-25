@@ -15,7 +15,7 @@ export const TaskTags = observer(function TaskTags({ labelIds, max = 3 }: { labe
       {labels.slice(0, max).map(({ id, name, color }) => (
         <span
           key={id}
-          className="max-w-28 truncate rounded-sm px-1.5 py-px text-caption-sm-medium"
+          className="max-w-28 truncate rounded-full px-2 py-px text-caption-md-medium"
           style={{
             backgroundColor: `color-mix(in oklab, ${color}, transparent 82%)`,
             color: `color-mix(in oklab, ${color}, var(--txt-primary) 45%)`,

@@ -31,6 +31,7 @@ import { TaskBadges } from "@/components/plivix/list/task-badges";
 import { TaskTags } from "@/components/plivix/list/task-tags";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
+import { useModule } from "@/hooks/store/use-module";
 import { useProject } from "@/hooks/store/use-project";
 import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-redirection";
 import { usePlatformOS } from "@/hooks/use-platform-os";
@@ -83,6 +84,13 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
   const [isMenuActive, setIsMenuActive] = useState(false);
   // hooks
   const { isMobile } = usePlatformOS();
+  const { moduleId } = useParams();
+  const { getModuleNameById } = useModule();
+  // Inside a list, every card would show the same name
+  const lists =
+    displayProperties?.modules && !moduleId
+      ? (issue.module_ids ?? []).flatMap((id) => getModuleNameById(id) ?? [])
+      : [];
 
   const customActionButton = (
     // The quick-action menu grafts its trigger behaviour (and accessible name) onto this element via
@@ -135,6 +143,10 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
         />
       )}
 
+      {lists.length > 0 && (
+        <p className="-mb-1 truncate pr-6 text-caption-md-regular text-tertiary">{lists.join(", ")}</p>
+      )}
+
       <Tooltip label={issue.name} layout="stacked" disabled={isMobile}>
         <div className="w-full text-body-sm-medium break-words text-primary">
           <span>{issue.name}</span>
@@ -146,13 +158,13 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
       <TaskBadges projectId={issue.project_id} issueId={issue.id} />
 
       <IssueProperties
-        className="-mx-1 flex flex-wrap items-center gap-1 whitespace-nowrap text-tertiary"
+        className="flex flex-wrap items-center gap-1.5 whitespace-nowrap text-tertiary"
         isCard
         // The title of the column is the status
         hideStatus={isGroupedByStatus}
         issue={issue}
-        // The tags have their own line above
-        displayProperties={displayProperties && { ...displayProperties, labels: false }}
+        // The tags and the lists have their own lines above
+        displayProperties={displayProperties && { ...displayProperties, labels: false, modules: false }}
         activeLayout="Kanban"
         updateIssue={updateIssue}
         isReadOnly={isReadOnly}
@@ -285,7 +297,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           href={workItemLink}
           ref={cardRef}
           className={cn(
-            "relative block w-full rounded-lg border border-subtle-1 bg-surface-1 px-3 pt-2.5 pb-2 text-body-xs-regular shadow-raised-100 outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
+            "relative block w-full rounded-lg border border-subtle-1 bg-surface-1 px-3.5 pt-3 pb-3 text-body-xs-regular shadow-raised-100 outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
             { "hover:cursor-pointer": isDragAllowed },
             { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }

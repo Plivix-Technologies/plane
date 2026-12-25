@@ -80,7 +80,7 @@ export function SidebarRow(props: Props) {
         onClick={handleClick}
         draggable={false}
         aria-current={isActive ? "page" : undefined}
-        className="flex h-full min-w-0 flex-1 items-center rounded-sm pl-3 text-body-sm-medium outline-none focus-visible:ring-2 focus-visible:ring-accent-strong md:pl-2 md:text-body-xs-medium"
+        className="flex h-full min-w-0 flex-1 items-center rounded-sm pl-3 text-body-sm-medium outline-none focus-visible:ring-2 focus-visible:ring-accent-strong md:pl-2"
       >
         <span className="truncate">{label}</span>
       </Link>

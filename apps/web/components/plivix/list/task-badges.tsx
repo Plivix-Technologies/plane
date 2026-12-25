@@ -14,7 +14,7 @@ export function TaskBadges({ projectId, issueId }: { projectId: string | null | 
   const isRepeating = !!data?.repeating.includes(issueId);
   if (!total && !isRepeating) return null;
   return (
-    <span className="flex shrink-0 items-center gap-2 text-caption-sm-medium text-tertiary">
+    <span className="flex shrink-0 items-center gap-2 text-caption-md-medium text-tertiary">
       {total > 0 && (
         <span title={`${done} of ${total} checklist items done`} className="flex items-center gap-0.5">
           <CheckSquareOutline className="size-3.5" />
