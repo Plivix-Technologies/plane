@@ -38,6 +38,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { RepeatButton } from "./repeat-button";
 import { getTrackedTime } from "./tracked-time";
+import { useSpaceData } from "./use-space-data";
 
 /** A date reads as text until the mouse is on it. */
 const DATE_CLASSNAME = "shrink-0 border-transparent bg-transparent px-1 text-body-xs-medium";
@@ -57,7 +58,7 @@ function Row({
         <RowIcon className="size-4 shrink-0" />
         {label}
       </span>
-      <div className="flex min-w-0 flex-1 items-center gap-1">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">{children}</div>
     </div>
   );
 }
@@ -81,6 +82,7 @@ export const TaskDetailsGrid = observer(function TaskDetailsGrid(props: Props) {
   const { getStateById, getProjectStates } = useProjectState();
   const { areEstimateEnabledByProjectId } = useProjectEstimates();
   const { data: profile } = useUserProfile();
+  useSpaceData(workspaceSlug, projectId);
   const task = getIssueById(issueId);
   if (!task) return null;
 
@@ -137,39 +139,43 @@ export const TaskDetailsGrid = observer(function TaskDetailsGrid(props: Props) {
           />
         </Row>
         <Row icon={CalendarOutline} label="Dates">
-          <DateSelect
-            testId="work-item-start-date-select"
-            placeholder="Start"
-            className={DATE_CLASSNAME}
-            value={getDate(task.start_date) ?? null}
-            onChange={(date) => update({ start_date: toPayload(date) })}
-            maxDate={getDate(task.target_date) ?? undefined}
-            disabled={disabled}
-            clearable
-            icon={<CalendarOutline />}
-            weekStartsOn={profile?.start_of_the_week}
-            variant="pill-md"
-            tooltipHeading="Start date"
-            showTooltip
-          />
+          <span className="shrink-0">
+            <DateSelect
+              testId="work-item-start-date-select"
+              placeholder="Start"
+              className={DATE_CLASSNAME}
+              value={getDate(task.start_date) ?? null}
+              onChange={(date) => update({ start_date: toPayload(date) })}
+              maxDate={getDate(task.target_date) ?? undefined}
+              disabled={disabled}
+              clearable
+              icon={<CalendarOutline />}
+              weekStartsOn={profile?.start_of_the_week}
+              variant="pill-md"
+              tooltipHeading="Start date"
+              showTooltip
+            />
+          </span>
           <span aria-hidden="true" className="text-placeholder">
             →
           </span>
-          <DateSelect
-            testId="work-item-due-date-select"
-            placeholder="Due"
-            value={getDate(task.target_date) ?? null}
-            onChange={(date) => update({ target_date: toPayload(date) })}
-            minDate={getDate(task.start_date) ?? undefined}
-            disabled={disabled}
-            clearable
-            className={cn(DATE_CLASSNAME, getIssueDueDateClassName(task.target_date, status?.group))}
-            icon={<CalendarOutline />}
-            weekStartsOn={profile?.start_of_the_week}
-            variant="pill-md"
-            tooltipHeading="Due date"
-            showTooltip
-          />
+          <span className="shrink-0">
+            <DateSelect
+              testId="work-item-due-date-select"
+              placeholder="Due"
+              value={getDate(task.target_date) ?? null}
+              onChange={(date) => update({ target_date: toPayload(date) })}
+              minDate={getDate(task.start_date) ?? undefined}
+              disabled={disabled}
+              clearable
+              className={cn(DATE_CLASSNAME, getIssueDueDateClassName(task.target_date, status?.group))}
+              icon={<CalendarOutline />}
+              weekStartsOn={profile?.start_of_the_week}
+              variant="pill-md"
+              tooltipHeading="Due date"
+              showTooltip
+            />
+          </span>
           <RepeatButton
             task={{ workspaceSlug, projectId, issueId }}
             isDone={status?.group === "completed"}

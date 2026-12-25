@@ -6,9 +6,14 @@
 
 import type { AnalyticsTab } from "@plane/types";
 import { Overview } from "@/components/analytics/overview";
+import { ReportsDashboard } from "@/components/plivix/reports/dashboard";
 import { WorkItems } from "@/components/analytics/work-items";
 
-export const getAnalyticsTabs = (t: (key: string, params?: Record<string, any>) => string): AnalyticsTab[] => [
+/** Plane's tabs, and the dashboard that Plivix adds */
+type TAnalyticsTab = Omit<AnalyticsTab, "key"> & { key: AnalyticsTab["key"] | "dashboard" };
+
+export const getAnalyticsTabs = (t: (key: string, params?: Record<string, any>) => string): TAnalyticsTab[] => [
+  { key: "dashboard", label: "Dashboard", content: ReportsDashboard, isDisabled: false },
   { key: "overview", label: t("common.overview"), content: Overview, isDisabled: false },
   { key: "work-items", label: t("sidebar.work_items"), content: WorkItems, isDisabled: false },
 ];
