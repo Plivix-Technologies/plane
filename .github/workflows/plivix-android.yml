@@ -61,9 +61,10 @@ jobs:
           adb shell am start -W -n tech.plivix.tasks/com.google.androidbrowserhelper.trusted.LauncherActivity
           for i in 1 2 3 4; do adb exec-out screencap -p > "screen-$i.png"; sleep 6; done
           adb shell dumpsys activity activities | grep -E 'ResumedActivity|topResumed' || true
-          adb logcat -d -s AndroidRuntime:E | tail -30
+          adb logcat -d -s AndroidRuntime:E > crashes.txt; cat crashes.txt
           adb shell input keyevent HOME; sleep 2; adb shell input swipe 500 1600 500 300; sleep 3
           adb exec-out screencap -p > screen-5.png
+          ! grep -q tech.plivix.tasks crashes.txt
           EOF
       - uses: reactivecircus/android-emulator-runner@v2
         with:
