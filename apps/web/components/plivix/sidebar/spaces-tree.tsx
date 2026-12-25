@@ -379,7 +379,7 @@ const Space = observer(function Space(props: SpaceProps) {
   const newList = (folder?: TFolder) =>
     onName({
       title: "Create list",
-      description: `In ${project.name}${folder ? ` / ${folder.name}` : ""}. A list holds tasks, such as a client or a project.`,
+      description: `In ${project.name}${folder ? ` / ${folder.name}` : ""}. A list holds tasks, such as a client or a campaign.`,
       placeholder: "e.g. Website, Marketing plan",
       submitLabel: "Create",
       onSubmit: async (name) => {
