@@ -60,11 +60,21 @@ interface IssueDetailsBlockProps {
   updateIssue: ((projectId: string | null, issueId: string, data: Partial<TIssue>) => Promise<void>) | undefined;
   quickActions: TRenderQuickActions;
   isReadOnly: boolean;
+  isGroupedByStatus: boolean;
   isEpic?: boolean;
 }
 
 const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props: IssueDetailsBlockProps) {
-  const { cardRef, issue, updateIssue, quickActions, isReadOnly, displayProperties, isEpic = false } = props;
+  const {
+    cardRef,
+    issue,
+    updateIssue,
+    quickActions,
+    isReadOnly,
+    displayProperties,
+    isGroupedByStatus,
+    isEpic = false,
+  } = props;
   // refs
   const menuActionRef = useRef<HTMLButtonElement | null>(null);
   // states
@@ -125,13 +135,16 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
       </div>
 
       <Tooltip label={issue.name} layout="stacked" disabled={isMobile}>
-        <div className="w-full text-body-sm-medium break-words text-primary">
+        <div className="w-full text-body-xs-medium break-words text-primary">
           <span>{issue.name}</span>
         </div>
       </Tooltip>
 
       <IssueProperties
-        className="flex flex-wrap items-center gap-2 whitespace-nowrap text-tertiary"
+        className="-mx-1 flex flex-wrap items-center gap-1 whitespace-nowrap text-tertiary"
+        isCard
+        // The title of the column is the status
+        hideStatus={isGroupedByStatus}
         issue={issue}
         displayProperties={displayProperties}
         activeLayout="Kanban"
@@ -266,7 +279,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           href={workItemLink}
           ref={cardRef}
           className={cn(
-            "block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
+            "block w-full rounded-lg border border-subtle-1 bg-surface-1 px-3 pt-2.5 pb-2 text-body-xs-regular shadow-raised-100 outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
             { "hover:cursor-pointer": isDragAllowed },
             { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }
@@ -275,7 +288,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           disabled={!!issue?.tempId}
         >
           <RenderIfVisible
-            classNames="flex flex-col gap-3"
+            classNames="flex flex-col gap-2"
             root={scrollableContainerRef}
             defaultHeight="100px"
             horizontalOffset={100}
@@ -289,6 +302,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
               updateIssue={updateIssue}
               quickActions={quickActions}
               isReadOnly={!canEditIssueProperties}
+              isGroupedByStatus={groupId === issue.state_id}
               isEpic={isEpic}
             />
           </RenderIfVisible>

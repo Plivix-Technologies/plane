@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import type { MutableRefObject } from "react";
+import type { CSSProperties, MutableRefObject } from "react";
 import { observer } from "mobx-react";
 import type {
   GroupByColumnTypes,
@@ -25,6 +25,7 @@ import { cn } from "@plane/utils";
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { KanbanColumnLoader } from "@/components/ui/loader/layouts/kanban-layout-loader";
 // hooks
+import { useProjectState } from "@/hooks/store/use-project-state";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 // types
@@ -110,6 +111,7 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
   // store hooks
   const storeType = useIssueStoreType();
   const issueKanBanView = useKanbanView();
+  const { getStateById } = useProjectState();
   // derived values
   const isDragDisabled = !issueKanBanView?.getCanUserDragDrop(group_by, sub_group_by);
 
@@ -123,6 +125,12 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
   });
 
   if (!list) return null;
+
+  // A column has a light shade of the color of its status
+  const getColumnColor = (groupId: string) => {
+    const color = group_by === "state" ? getStateById(groupId)?.color : undefined;
+    return color ? `color-mix(in oklab, ${color} 8%, var(--bg-surface-1))` : "var(--bg-layer-1)";
+  };
 
   const visibilityGroupBy = (_list: IGroupByColumn): { showGroup: boolean; showIssues: boolean } => {
     if (sub_group_by) {
@@ -154,7 +162,7 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
   const isSubGroup = !!sub_group_id && sub_group_id !== "null";
 
   return (
-    <ContentWrapper className={cn("relative flex-row gap-4", sub_group_by ? "!py-0" : "!p-4")}>
+    <ContentWrapper className={cn("relative flex-row gap-3", sub_group_by ? "!py-0" : "!p-3 md:!px-5")}>
       {list &&
         list.length > 0 &&
         list.map((subList: IGroupByColumn, groupIndex) => {
@@ -217,15 +225,18 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
           return (
             <div
               key={subList.id}
+              style={{ "--column": getColumnColor(subList.id) } as CSSProperties}
               className={cn("group relative flex flex-shrink-0 flex-col", {
-                "w-[336px]": groupByVisibilityToggle.showIssues,
-                "rounded-lg bg-layer-1 p-2": sub_group_by === null,
+                "w-[280px]": groupByVisibilityToggle.showIssues,
+                "rounded-lg bg-(--column) p-2": sub_group_by === null,
                 "bg-layer-1 px-2 pt-1 pb-2": !!sub_group_by,
                 "rounded-b-lg": !!sub_group_by && isLastSubGroup,
               })}
             >
               {sub_group_by === null && (
-                <div className="sticky top-0 z-[2] w-full flex-shrink-0 bg-layer-1 px-1 py-1.5">{groupHeaderCard}</div>
+                <div className="sticky top-0 z-[2] w-full flex-shrink-0 bg-(--column) px-1 pb-1.5">
+                  {groupHeaderCard}
+                </div>
               )}
 
               {groupByVisibilityToggle.showIssues && (

@@ -10,7 +10,7 @@ import Link from "next/link";
 import { IconButton as IconButtonElement } from "@makeplane/propel/elements/icon-button";
 import {
   ArrowExpandOutline,
-  ArrowNarrowRightOutline,
+  CloseOutline,
   FullScreenPeekOutline,
   LinkOutline,
   ModalPeekOutline,
@@ -23,7 +23,9 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { TNameDescriptionLoader } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
 import { Select } from "@plane/blocks/select";
-import { copyUrlToClipboard, generateWorkItemLink } from "@plane/utils";
+import { copyUrlToClipboard, generateWorkItemLink, renderFormattedDate } from "@plane/utils";
+// components
+import { TaskLocation } from "@/components/plivix/task/task-location";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -117,6 +119,8 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
     issues: { removeIssue: removeArchivedIssue },
   } = useIssues(EIssuesStoreType.ARCHIVED);
 
+  const createdOn = issueDetails?.created_at ? renderFormattedDate(issueDetails.created_at, "MMM d") : undefined;
+
   const workItemLink = generateWorkItemLink({
     workspaceSlug,
     projectId: issueDetails?.project_id,
@@ -163,63 +167,22 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
   };
 
   return (
-    <div
-      className={`relative flex items-center justify-between p-4 ${
-        currentMode?.key === "full-screen" ? "border-b border-subtle" : ""
-      }`}
-    >
-      <div className="flex items-center gap-2">
-        <IconButton
-          type="button"
-          variant="ghost"
-          size="md"
-          aria-label={t("common.close_peek_view")}
-          showTooltip={!isMobile}
-          onClick={removeRoutePeekId}
-          icon={<Icon icon={ArrowNarrowRightOutline} />}
-        />
-
-        <Tooltip label={t("issue.open_in_full_screen")} disabled={isMobile}>
-          <IconButtonElement
-            variant="ghost"
-            size="md"
-            aria-label={t("issue.open_in_full_screen")}
-            render={<Link href={workItemLink} onClick={() => removeRoutePeekId()} />}
-          >
-            <Icon icon={ArrowExpandOutline} />
-          </IconButtonElement>
-        </Tooltip>
-        {currentMode && embedIssue === false && (
-          <div className="flex shrink-0 items-center gap-2">
-            <Select<TPeekOption>
-              getValues={() => PEEK_OPTIONS}
-              value={currentMode}
-              onChange={(val) => setPeekMode(val as TPeekModes)}
-              getOptionValue={(mode) => mode.key}
-              getOptionLabel={(mode) => t(mode.i18n_title)}
-              getOptionIcon={(mode) => <mode.icon className="-my-1 size-4 shrink-0" />}
-              showSearch={false}
-              pinSelected={false}
-            >
-              <Select.Trigger
-                variant="icon-lg"
-                className="rounded-md hover:bg-layer-transparent-hover"
-                prependIcon={<currentMode.icon className="size-4" />}
-                tooltip={isMobile ? false : { heading: t("common.toggle_peek_view_layout") }}
-              />
-            </Select>
-          </div>
-        )}
-      </div>
-      <div className="flex items-center gap-x-4">
+    <div className="relative flex items-center justify-between gap-2 border-b border-subtle px-3 py-2">
+      {issueDetails && <TaskLocation workspaceSlug={workspaceSlug} task={issueDetails} onLeave={removeRoutePeekId} />}
+      <div className="flex shrink-0 items-center gap-x-3">
         <NameDescriptionUpdateStatus isSubmitting={isSubmitting} />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          {createdOn && (
+            <span className="hidden pr-2 text-caption-md-regular whitespace-nowrap text-tertiary lg:inline">
+              Created {createdOn}
+            </span>
+          )}
           {currentUser && !isArchived && (
             <IssueSubscription workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
           )}
           <Tooltip label={t("common.actions.copy_link")} disabled={isMobile}>
             <IconButton
-              variant="secondary"
+              variant="ghost"
               size="md"
               showTooltip={false}
               onClick={handleCopyText}
@@ -242,6 +205,46 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
               isPeekMode
             />
           )}
+          <Tooltip label={t("issue.open_in_full_screen")} disabled={isMobile}>
+            <IconButtonElement
+              variant="ghost"
+              size="md"
+              aria-label={t("issue.open_in_full_screen")}
+              render={<Link href={workItemLink} onClick={() => removeRoutePeekId()} />}
+            >
+              <Icon icon={ArrowExpandOutline} />
+            </IconButtonElement>
+          </Tooltip>
+          {currentMode && embedIssue === false && (
+            <div className="flex shrink-0 items-center gap-2">
+              <Select<TPeekOption>
+                getValues={() => PEEK_OPTIONS}
+                value={currentMode}
+                onChange={(val) => setPeekMode(val as TPeekModes)}
+                getOptionValue={(mode) => mode.key}
+                getOptionLabel={(mode) => t(mode.i18n_title)}
+                getOptionIcon={(mode) => <mode.icon className="-my-1 size-4 shrink-0" />}
+                showSearch={false}
+                pinSelected={false}
+              >
+                <Select.Trigger
+                  variant="icon-lg"
+                  className="rounded-md hover:bg-layer-transparent-hover"
+                  prependIcon={<currentMode.icon className="size-4" />}
+                  tooltip={isMobile ? false : { heading: t("common.toggle_peek_view_layout") }}
+                />
+              </Select>
+            </div>
+          )}
+          <IconButton
+            type="button"
+            variant="ghost"
+            size="md"
+            aria-label={t("common.close_peek_view")}
+            showTooltip={!isMobile}
+            onClick={removeRoutePeekId}
+            icon={<Icon icon={CloseOutline} />}
+          />
         </div>
       </div>
     </div>

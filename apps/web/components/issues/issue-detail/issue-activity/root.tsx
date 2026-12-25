@@ -33,6 +33,8 @@ type TIssueActivity = {
   issueId: string;
   disabled?: boolean;
   isIntakeIssue?: boolean;
+  /** Fills the height of a side pane, with the comment box at its bottom */
+  isPane?: boolean;
 };
 
 type TActivityTabKey = "all" | "activity" | "comment";
@@ -57,7 +59,7 @@ export type TActivityOperations = {
 };
 
 export const IssueActivity = observer(function IssueActivity(props: TIssueActivity) {
-  const { workspaceSlug, projectId, issueId, disabled = false, isIntakeIssue = false } = props;
+  const { workspaceSlug, projectId, issueId, disabled = false, isIntakeIssue = false, isPane = false } = props;
   // i18n
   const { t } = useTranslation();
   // hooks
@@ -124,7 +126,11 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const showCommentBox = !disabled && activeTabKey !== "activity";
 
   return (
-    <div className="py-8">
+    <div
+      className={
+        isPane ? "flex h-full flex-col [&>:first-child]:shrink-0 [&>:first-child]:px-4 [&>:first-child]:pt-3" : "py-8"
+      }
+    >
       <ActivityTabs
         tabs={activityTabs}
         activeTab={activeTabKey}
@@ -152,11 +158,15 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
         id={tabPanelId}
         role="tabpanel"
         aria-labelledby={getActivityTabId(tabIdPrefix, activeTabKey)}
-        className="flex flex-col gap-5 py-6"
+        className={
+          isPane
+            ? "vertical-scrollbar scrollbar-sm flex min-h-0 flex-1 flex-col-reverse overflow-y-auto bg-layer-1/40 px-4 py-4"
+            : "flex flex-col gap-5 py-6"
+        }
       >
-        <div className="min-h-[200px]">
+        <div className={isPane ? "mb-auto" : "min-h-[200px]"}>
           <div className="space-y-3">
-            {showCommentBox && sortOrder === E_SORT_ORDER.DESC && renderCommentCreationBox}
+            {showCommentBox && !isPane && sortOrder === E_SORT_ORDER.DESC && renderCommentCreationBox}
             <IssueActivityCommentRoot
               projectId={projectId}
               workspaceSlug={workspaceSlug}
@@ -168,10 +178,13 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
               disabled={disabled}
               sortOrder={sortOrder || E_SORT_ORDER.ASC}
             />
-            {showCommentBox && sortOrder === E_SORT_ORDER.ASC && renderCommentCreationBox}
+            {showCommentBox && !isPane && sortOrder === E_SORT_ORDER.ASC && renderCommentCreationBox}
           </div>
         </div>
       </div>
+      {isPane && showCommentBox && (
+        <div className="shrink-0 border-t border-subtle p-3">{renderCommentCreationBox}</div>
+      )}
     </div>
   );
 });

@@ -7,17 +7,19 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-import { AddOutline, CircleDashedOutline } from "@makeplane/propel/icons";
+import { AddOutline, ChevronRightOutline, CircleDashedOutline } from "@makeplane/propel/icons";
 // types
 import { setToast } from "@plane/blocks/toast";
 import type { TIssue, ISearchIssueResponse, TIssueGroupByOptions } from "@plane/types";
 import { useTranslation } from "@plane/i18n";
 // ui
 import { Icon } from "@makeplane/propel/components/icon";
-import { IconButton } from "@makeplane/propel/components/icon-button";
+import { Button } from "@makeplane/propel/components/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 // components
 import { cn } from "@plane/utils";
+import { StatusPill } from "@/components/plivix/status-pill";
+import { useStatusGroup } from "@/components/plivix/use-status-group";
 import { ExistingIssuesListModal } from "@/components/core/modals/existing-issues-list-modal";
 import { MultipleSelectGroupAction } from "@/components/core/multiple-select";
 import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
@@ -45,6 +47,7 @@ interface IHeaderGroupByCard {
 export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHeaderGroupByCard) {
   const {
     groupID,
+    groupBy,
     icon,
     title,
     count,
@@ -66,6 +69,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
   const { workspaceSlug, projectId, moduleId, cycleId } = useParams();
   const storeType = useIssueStoreType();
   // derived values
+  const status = useStatusGroup(groupBy, groupID);
   const renderExistingIssueModal = moduleId || cycleId;
   const existingIssuesListModalPayload = moduleId ? { module: moduleId.toString() } : { cycle: true };
   const isGroupSelectionEmpty = selectionHelpers.isGroupSelected(groupID) === "empty";
@@ -94,9 +98,12 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
     }
   };
 
+  // Without groups, the titles of the columns are enough
+  if (!groupBy && !renderExistingIssueModal) return null;
+
   return (
     <>
-      <div className="group/list-header flex w-full flex-shrink-0 items-center gap-2 py-1.5">
+      <div className="group/list-header relative flex w-full flex-shrink-0 items-center gap-2 py-1">
         {canSelectIssues && (
           <div className="absolute left-0.5 flex w-4 flex-shrink-0 items-center">
             <MultipleSelectGroupAction
@@ -112,20 +119,28 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
             />
           </div>
         )}
-        <div className="grid flex-shrink-0 place-items-center overflow-hidden">
-          {icon ?? <CircleDashedOutline className="size-3.5" />}
-        </div>
 
         <button
           type="button"
           aria-label={title}
           aria-expanded={isExpanded}
-          className="relative flex w-full min-w-0 cursor-pointer flex-row items-center gap-1 rounded-xs text-left outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+          className="relative flex min-w-0 cursor-pointer flex-row items-center gap-1.5 rounded-xs text-left outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           onClick={() => handleCollapsedGroups(groupID)}
         >
-          <span className="line-clamp-1 inline-block truncate text-body-sm-medium text-primary">{title}</span>
-          <span className="pl-2 text-body-xs-medium text-tertiary">{count || 0}</span>
-          <span className="px-2.5" />
+          <ChevronRightOutline
+            className={cn("size-4 shrink-0 text-tertiary transition-transform", isExpanded && "rotate-90")}
+          />
+          {status ? (
+            <StatusPill name={title} color={status.color} group={status.group} />
+          ) : (
+            <>
+              <span className="grid shrink-0 place-items-center overflow-hidden">
+                {icon ?? <CircleDashedOutline className="size-3.5" />}
+              </span>
+              <span className="truncate text-body-xs-semibold text-primary">{title}</span>
+            </>
+          )}
+          <span className="pl-1 text-caption-md-medium text-tertiary">{count || 0}</span>
         </button>
 
         {!disableIssueCreation &&
@@ -133,11 +148,12 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
             <Menu>
               <MenuTrigger
                 render={
-                  <IconButton
+                  <Button
                     variant="ghost"
-                    size="md"
-                    aria-label={t("common.add")}
+                    size="sm"
+                    stretch="auto"
                     icon={<Icon icon={AddOutline} />}
+                    label={t("issue.new")}
                   />
                 }
               />
@@ -157,11 +173,12 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
               </MenuContent>
             </Menu>
           ) : (
-            <IconButton
+            <Button
               variant="ghost"
-              size="md"
-              aria-label={t("common.add")}
+              size="sm"
+              stretch="auto"
               icon={<Icon icon={AddOutline} />}
+              label={t("issue.new")}
               onClick={() => {
                 setIsOpen(true);
               }}

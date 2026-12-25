@@ -5,7 +5,7 @@
  */
 
 import type { ReactNode, SyntheticEvent } from "react";
-import { useCallback, useMemo } from "react";
+import { Fragment, useCallback, useMemo } from "react";
 import { xor } from "lodash-es";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -38,6 +38,7 @@ import { ISSUE_PRIORITIES } from "@plane/constants";
 import type { TIssue, IIssueDisplayProperties, TIssuePriorities } from "@plane/types";
 // ui
 import {
+  cn,
   getDate,
   renderFormattedDate,
   renderFormattedPayloadDate,
@@ -89,7 +90,17 @@ export interface IIssueProperties {
   overflowBudgetPx?: number | null;
   /** Closes the "+N" menu while the row is dragged. */
   isRowDragging?: boolean;
+  /** List rows only: one property under each of these columns, without a border around it. */
+  columns?: { key: string; width: number }[];
+  /** Phone rows only: just the properties that have a value. */
+  onlySet?: boolean;
+  /** Board cards only: properties without a border around them. */
+  isCard?: boolean;
+  hideStatus?: boolean;
 }
+
+const CELL_CLASSNAME =
+  "border-transparent bg-transparent px-1 text-caption-md-medium hover:bg-layer-transparent-active disabled:bg-transparent";
 
 export const IssueProperties = observer(function IssueProperties(props: IIssueProperties) {
   const {
@@ -101,7 +112,12 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
     isEpic = false,
     overflowBudgetPx,
     isRowDragging = false,
+    columns,
+    onlySet = false,
+    isCard = false,
+    hideStatus = false,
   } = props;
+  const isPlain = !!columns || onlySet || isCard;
   // i18n
   const { t, currentLocale } = useTranslation();
   // store hooks
@@ -233,7 +249,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
 
   // date range is enabled only when both dates are available and both dates are enabled
   const isDateRangeEnabled: boolean = Boolean(
-    issue.start_date && issue.target_date && displayProperties.start_date && displayProperties.due_date
+    !columns && issue.start_date && issue.target_date && displayProperties.start_date && displayProperties.due_date
   );
 
   const minDate = getDate(issue.start_date);
@@ -257,7 +273,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   const entries: WorkItemPropertyEntry[] = [];
 
   // state
-  if (isShown("state")) {
+  if (isShown("state") && !hideStatus) {
     const renderState = (extra: TPropertyEditorProps) => (
       <StateSelect
         value={issue.state_id}
@@ -265,6 +281,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         projectId={issue.project_id ?? undefined}
         disabled={isReadOnly}
         variant="pill-md"
+        className={isPlain ? CELL_CLASSNAME : undefined}
         {...extra}
       />
     );
@@ -291,7 +308,8 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         value={issue?.priority}
         onChange={handlePriority}
         disabled={isReadOnly}
-        variant="pill-md"
+        variant={isPlain && (!issue.priority || issue.priority === "none") ? "icon-md" : "pill-md"}
+        className={isPlain ? CELL_CLASSNAME : undefined}
         {...extra}
       />
     );
@@ -325,6 +343,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         tooltipHeading={t("project_cycles.date_range")}
         weekStartsOn={userProfile?.start_of_the_week}
         variant="pill-md"
+        className={isPlain ? CELL_CLASSNAME : undefined}
         {...extra}
       />
     );
@@ -332,7 +351,13 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
       key: "date_range",
       hidePriority: getWorkItemPropertyHidePriority("date_range"),
       measureKey: `${issue.start_date}~${issue.target_date}`,
-      chip: chipShell(renderDateRange({ className: dueDateClassName, clearable: true, showTooltip: true })),
+      chip: chipShell(
+        renderDateRange({
+          className: cn(isPlain && CELL_CLASSNAME, dueDateClassName),
+          clearable: true,
+          showTooltip: true,
+        })
+      ),
       menuRow: {
         icon: <Icon icon={StartDateOutline} />,
         label: t("project_cycles.date_range"),
@@ -354,12 +379,13 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         value={getDate(issue.start_date) ?? null}
         onChange={handleStartDate}
         maxDate={maxDate}
-        placeholder={t("common.order_by.start_date")}
+        placeholder={isPlain ? undefined : t("common.order_by.start_date")}
         icon={<StartDateOutline />}
         disabled={isReadOnly}
         tooltipHeading={t("common.order_by.start_date")}
         weekStartsOn={userProfile?.start_of_the_week}
         variant="pill-md"
+        className={isPlain ? CELL_CLASSNAME : undefined}
         {...extra}
       />
     );
@@ -385,12 +411,13 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         value={getDate(issue?.target_date) ?? null}
         onChange={handleTargetDate}
         minDate={minDate}
-        placeholder={t("common.order_by.due_date")}
+        placeholder={isPlain ? undefined : t("common.order_by.due_date")}
         icon={<DueDateOutline />}
         disabled={isReadOnly}
         tooltipHeading={t("common.order_by.due_date")}
         weekStartsOn={userProfile?.start_of_the_week}
         variant="pill-md"
+        className={isPlain ? CELL_CLASSNAME : undefined}
         {...extra}
       />
     );
@@ -398,7 +425,13 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
       key: "due_date",
       hidePriority: getWorkItemPropertyHidePriority("due_date"),
       measureKey: issue.target_date ?? undefined,
-      chip: chipShell(renderDueDate({ className: dueDateClassName, clearable: true, showTooltip: true })),
+      chip: chipShell(
+        renderDueDate({
+          className: cn(isPlain && CELL_CLASSNAME, dueDateClassName),
+          clearable: true,
+          showTooltip: true,
+        })
+      ),
       menuRow: {
         icon: <Icon icon={DueDateOutline} />,
         label: t("common.order_by.due_date"),
@@ -428,6 +461,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
           disabled={isReadOnly}
           multiple
           variant={assigneeIds.length ? "avatar-group-md" : "pill-md"}
+          className={isPlain && !assigneeIds.length ? CELL_CLASSNAME : undefined}
           tooltip={{ heading: t("common.assignees") }}
         />
       ),
@@ -463,6 +497,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
           onChange={handleModule}
           disabled={isReadOnly}
           variant="pill-md"
+          className={isPlain ? CELL_CLASSNAME : undefined}
           {...extra}
         />
       );
@@ -491,6 +526,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
           onChange={handleCycle}
           disabled={isReadOnly}
           variant="pill-md"
+          className={isPlain ? CELL_CLASSNAME : undefined}
           {...extra}
         />
       );
@@ -519,6 +555,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         projectId={issue.project_id ?? undefined}
         disabled={isReadOnly}
         variant="pill-md"
+        className={isPlain ? CELL_CLASSNAME : undefined}
         {...extra}
       />
     );
@@ -673,6 +710,32 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         ),
       },
     });
+  }
+
+  if (columns) {
+    return columns.map(({ key, width }) => (
+      <div key={key} className="flex shrink-0 items-center px-1" style={{ width }}>
+        {entries.find((entry) => entry.key === key)?.chip}
+      </div>
+    ));
+  }
+
+  if (onlySet) {
+    const isSet: Partial<Record<string, boolean>> = {
+      date_range: true,
+      start_date: !!issue.start_date,
+      due_date: !!issue.target_date,
+      priority: !!issue.priority && issue.priority !== "none",
+      assignee: !!issue.assignee_ids?.length,
+    };
+    const shown = entries.filter(({ key }) => isSet[key]);
+    return shown.length ? (
+      <div className={className}>
+        {shown.map(({ key, chip }) => (
+          <Fragment key={key}>{chip}</Fragment>
+        ))}
+      </div>
+    ) : null;
   }
 
   if (overflowBudgetPx !== undefined) {

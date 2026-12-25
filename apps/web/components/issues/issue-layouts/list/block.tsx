@@ -10,7 +10,7 @@ import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-import { ChevronRightOutline } from "@makeplane/propel/icons";
+import { AttachOutline, ChevronRightOutline, LinkOutline, SubWorkItemsOutline } from "@makeplane/propel/icons";
 // types
 import { setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
@@ -22,21 +22,28 @@ import { Spinner } from "@plane/blocks/spinner";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // components
 import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
+import { LabelSelect } from "@/components/dropdowns/label/label-select";
+import { StateSelect } from "@/components/dropdowns/state/state-select";
 import { IssueProperties } from "@/components/issues/issue-layouts/properties";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+import { useListColumns } from "@/components/plivix/list/columns";
+import { TaskTags } from "@/components/plivix/list/task-tags";
 // hooks
-import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
-import { useListRowPropertiesBudget } from "@/hooks/use-list-row-properties-budget";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 import { usePlatformOS } from "@/hooks/use-platform-os";
-import { calculateIdentifierWidth } from "../utils";
 import { getExpandedBlockKey, persistIssueBlockExpandedState } from "./expanded-issues-storage";
 import type { TRenderQuickActions } from "./list-view-types";
 
 // parents whose sub-work items were requested since the page loaded, by an expand click or by a restored row
 const requestedSubIssues = new Set<string>();
+
+/** Keeps a press on a picker from opening the task */
+const stopRowClick = (e: MouseEvent) => {
+  e.stopPropagation();
+  e.preventDefault();
+};
 
 interface IssueBlockProps {
   issueId: string;
@@ -83,8 +90,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   const workspaceSlug = routerWorkspaceSlug?.toString();
   const projectId = routerProjectId?.toString();
   // hooks
-  const { sidebarCollapsed: isSidebarCollapsed } = useAppTheme();
-  const { getProjectIdentifierById, currentProjectNextSequenceId } = useProject();
+  const { getProjectIdentifierById } = useProject();
   const {
     getIsIssuePeeked,
     peekIssue,
@@ -113,11 +119,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   const isDraggingAllowed = canDrag && canEditIssueProperties;
 
   const { isMobile } = usePlatformOS();
-  // Room for the property chips while the row is single-line (`md:flex-row` / `lg:flex-row` below).
-  const { rowRef, leadingRef, quickActionsRef, budgetPx } = useListRowPropertiesBudget({
-    enabled: !!issue && !issue.tempId,
-    singleLineFrom: isSidebarCollapsed ? "md" : "lg",
-  });
+  const { columns, isPhone } = useListColumns();
 
   useEffect(() => {
     const element = issueRef.current;
@@ -161,8 +163,6 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   const isSubIssue = nestingLevel !== 0;
   const canSelectIssues = canEditIssueProperties && !selectionHelpers.isSelectionDisabled;
 
-  const marginLeft = `${spacingLeft}px`;
-
   const handleToggleExpand = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     e.preventDefault();
@@ -179,12 +179,16 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
     }
   };
 
-  // Calculate width for: projectIdentifier + "-" + dynamic sequence number digits
-  // Use next_work_item_sequence from backend (static value from project endpoint)
-  const maxSequenceId = currentProjectNextSequenceId ?? 1;
-  const keyMinWidth = displayProperties?.key
-    ? calculateIdentifierWidth(projectIdentifier?.length ?? 0, maxSequenceId)
-    : 0;
+  const counts = [
+    {
+      key: "sub_issue_count",
+      count: subIssuesCount,
+      label: subIssuesCount === 1 ? "subtask" : "subtasks",
+      icon: SubWorkItemsOutline,
+    },
+    { key: "attachment_count", count: issue.attachment_count, label: "attachments", icon: AttachOutline },
+    { key: "link", count: issue.link_count, label: "links", icon: LinkOutline },
+  ].filter(({ key, count }) => !!count && displayProperties?.[key as keyof IIssueDisplayProperties]);
 
   const workItemLink = generateWorkItemLink({
     workspaceSlug,
@@ -204,20 +208,15 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
       disabled={!!issue?.tempId || issue?.is_draft}
     >
       <Row
-        ref={(node: HTMLDivElement | null) => {
-          issueRef.current = node;
-          rowRef(node);
-        }}
+        ref={issueRef}
         className={cn(
-          "group/list-block relative flex min-h-11 flex-col gap-3 bg-layer-transparent py-3 text-body-xs-regular transition-colors hover:bg-layer-transparent-hover",
+          "group/list-block relative flex min-h-9 items-center bg-layer-transparent text-body-xs-regular transition-colors hover:bg-layer-transparent-hover",
           {
-            "border-accent-strong": getIsIssuePeeked(issue.id) && peekIssue?.nestingLevel === nestingLevel,
-            "border-strong-1": isIssueActive,
-            "last:border-b-transparent": !getIsIssuePeeked(issue.id) && !isIssueActive,
+            "bg-accent-primary/5": getIsIssuePeeked(issue.id) && peekIssue?.nestingLevel === nestingLevel,
+            "bg-layer-transparent-hover": isIssueActive,
             "bg-accent-primary/5 hover:bg-accent-primary/10": isIssueSelected,
             "bg-layer-1": isCurrentBlockDragging,
-            "md:flex-row md:items-center": isSidebarCollapsed,
-            "lg:flex-row lg:items-center": !isSidebarCollapsed,
+            "py-2": isPhone,
           }
         )}
         onDragStart={() => {
@@ -232,34 +231,65 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
           }
         }}
       >
-        <div className="flex w-full gap-2 truncate">
-          <div className="flex flex-grow items-center gap-0.5 truncate">
-            <div ref={leadingRef} className="flex items-center gap-1" style={isSubIssue ? { marginLeft } : {}}>
-              {/* select checkbox */}
-              {projectId && canSelectIssues && !isEpic && (
-                <Tooltip
-                  label="Only work items within the current project can be selected."
-                  layout="stacked"
-                  disabled={issue.project_id === projectId}
-                >
-                  <div className="absolute left-0.5 grid w-4 flex-shrink-0 place-items-center">
-                    <MultipleSelectEntityAction
-                      className={cn(
-                        "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
-                        {
-                          "pointer-events-auto opacity-100": isIssueSelected,
-                        }
-                      )}
-                      groupId={groupId}
-                      id={issue.id}
-                      selectionHelpers={selectionHelpers}
-                      disabled={issue.project_id !== projectId}
-                    />
-                  </div>
-                </Tooltip>
-              )}
-              {displayProperties && (displayProperties.key || displayProperties.issue_type) && (
-                <div className="flex-shrink-0" style={{ minWidth: `${keyMinWidth}px` }}>
+        {/* select checkbox */}
+        {projectId && canSelectIssues && !isEpic && (
+          <Tooltip
+            label="Only work items within the current project can be selected."
+            layout="stacked"
+            disabled={issue.project_id === projectId}
+          >
+            <div className="absolute left-0.5 grid w-4 flex-shrink-0 place-items-center">
+              <MultipleSelectEntityAction
+                className={cn(
+                  "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
+                  {
+                    "pointer-events-auto opacity-100": isIssueSelected,
+                  }
+                )}
+                groupId={groupId}
+                id={issue.id}
+                selectionHelpers={selectionHelpers}
+                disabled={issue.project_id !== projectId}
+              />
+            </div>
+          </Tooltip>
+        )}
+        {issue?.tempId !== undefined && (
+          <div className="absolute top-0 left-0 z-[99999] h-full w-full animate-pulse bg-surface-1/20" />
+        )}
+        <div
+          className={cn("flex min-w-0 flex-1 gap-1.5 pr-3", isPhone ? "items-start" : "items-center")}
+          style={isSubIssue ? { paddingLeft: spacingLeft * 1.5 } : undefined}
+        >
+          {/* sub-issues chevron */}
+          <div className={cn("grid size-4 flex-shrink-0 place-items-center", isPhone && "mt-1")}>
+            {subIssuesCount > 0 && !isEpic && (
+              <button
+                type="button"
+                aria-label={isExpanded ? "Hide subtasks" : "Show subtasks"}
+                aria-expanded={isExpanded}
+                className="grid size-4 place-items-center rounded-xs text-placeholder hover:text-tertiary"
+                onClick={handleToggleExpand}
+              >
+                <ChevronRightOutline className={cn("size-3.5", { "rotate-90": isExpanded })} />
+              </button>
+            )}
+          </div>
+          {/* The circle in front of the name shows and changes the status */}
+          <div role="presentation" className="shrink-0" onClick={stopRowClick}>
+            <StateSelect
+              value={issue.state_id}
+              onChange={(stateId) => void updateIssue?.(issue.project_id, issue.id, { state_id: stateId })}
+              projectId={issue.project_id ?? undefined}
+              disabled={!canEditIssueProperties || !!issue.tempId}
+              variant="icon-md"
+              tooltip
+            />
+          </div>
+          <div className={cn("flex min-w-0 flex-1", isPhone ? "flex-col gap-1 pt-0.5" : "items-center gap-2")}>
+            <div className={cn("flex min-w-0 gap-2", !isPhone && "items-center")}>
+              {!isPhone && displayProperties && (displayProperties.key || displayProperties.issue_type) && (
+                <div className="flex-shrink-0">
                   {issue.project_id && (
                     <IssueIdentifier
                       issueId={issueId}
@@ -271,84 +301,76 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   )}
                 </div>
               )}
-
-              {/* sub-issues chevron */}
-              <div className="grid size-4 flex-shrink-0 place-items-center">
-                {subIssuesCount > 0 && !isEpic && (
-                  <button
-                    type="button"
-                    className="grid size-4 place-items-center rounded-xs text-placeholder hover:text-tertiary"
-                    onClick={handleToggleExpand}
-                  >
-                    <ChevronRightOutline
-                      className={cn("size-4", {
-                        "rotate-90": isExpanded,
-                      })}
-                    />
-                  </button>
-                )}
-              </div>
-
-              {issue?.tempId !== undefined && (
-                <div className="absolute top-0 left-0 z-[99999] h-full w-full animate-pulse bg-surface-1/20" />
+              <Tooltip label={issue.name} layout="stacked" align="start" disabled={isCurrentBlockDragging || isMobile}>
+                <p
+                  className={cn(
+                    "cursor-pointer text-body-xs-medium text-primary",
+                    isPhone ? "line-clamp-2 break-words" : "truncate"
+                  )}
+                >
+                  {issue.name}
+                </p>
+              </Tooltip>
+            </div>
+            <div className="flex shrink-0 items-center gap-2 text-caption-sm-medium text-tertiary empty:hidden">
+              {counts.map(({ key, count, label, icon: CountIcon }) => (
+                <span key={key} title={`${count} ${label}`} className="flex items-center gap-0.5">
+                  <CountIcon className="size-3.5" />
+                  {count}
+                </span>
+              ))}
+              {displayProperties?.labels && <TaskTags labelIds={issue.label_ids ?? []} max={isPhone ? 2 : 3} />}
+              {!isPhone && canEditIssueProperties && displayProperties?.labels && !issue.tempId && (
+                <div
+                  role="presentation"
+                  onClick={stopRowClick}
+                  className="opacity-0 transition-opacity group-hover/list-block:opacity-100 focus-within:opacity-100 has-[[data-popup-open]]:opacity-100"
+                >
+                  <LabelSelect
+                    projectId={issue.project_id}
+                    value={issue.label_ids ?? []}
+                    onChange={(label_ids) => void updateIssue?.(issue.project_id, issue.id, { label_ids })}
+                    variant="icon-md"
+                    tooltip
+                  />
+                </div>
               )}
             </div>
-
-            <Tooltip label={issue.name} layout="stacked" align="start" disabled={isCurrentBlockDragging || isMobile}>
-              <p className="cursor-pointer truncate text-body-xs-medium text-primary">{issue.name}</p>
-            </Tooltip>
-          </div>
-          {!issue?.tempId && (
-            <div
-              className={cn("block rounded-sm border border-strong", {
-                "md:hidden": isSidebarCollapsed,
-                "lg:hidden": !isSidebarCollapsed,
-              })}
-            >
-              {quickActions({
-                issue,
-                parentRef: issueRef,
-              })}
-            </div>
-          )}
-        </div>
-        <div className="flex flex-shrink-0 items-center gap-2">
-          {!issue?.tempId ? (
-            <>
+            {isPhone && !issue.tempId && (
               <IssueProperties
-                className={`relative flex min-w-0 flex-wrap ${isSidebarCollapsed ? "md:-m-0.5 md:flex-shrink-0 md:flex-grow md:flex-nowrap md:overflow-hidden md:p-0.5" : "lg:-m-0.5 lg:flex-shrink-0 lg:flex-grow lg:flex-nowrap lg:overflow-hidden lg:p-0.5"} items-center gap-2 whitespace-nowrap`}
+                className="-ml-1 flex flex-wrap items-center gap-1 whitespace-nowrap"
                 issue={issue}
                 isReadOnly={!canEditIssueProperties}
                 updateIssue={updateIssue}
                 displayProperties={displayProperties}
                 activeLayout="List"
                 isEpic={isEpic}
-                overflowBudgetPx={budgetPx}
-                isRowDragging={isCurrentBlockDragging}
+                onlySet
               />
-              {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
-              <div
-                ref={quickActionsRef}
-                className={cn("hidden", {
-                  "md:flex": isSidebarCollapsed,
-                  "lg:flex": !isSidebarCollapsed,
-                })}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-              >
-                {quickActions({
-                  issue,
-                  parentRef: issueRef,
-                })}
-              </div>
-            </>
-          ) : (
-            <div className="h-4 w-4">
-              <Spinner className="h-4 w-4" />
-            </div>
-          )}
+            )}
+          </div>
+        </div>
+        {!issue.tempId && !isPhone && (
+          <IssueProperties
+            className=""
+            issue={issue}
+            isReadOnly={!canEditIssueProperties}
+            updateIssue={updateIssue}
+            displayProperties={displayProperties}
+            activeLayout="List"
+            isEpic={isEpic}
+            columns={columns}
+          />
+        )}
+        <div
+          role="presentation"
+          className="flex w-8 shrink-0 justify-end"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
+          {issue.tempId ? <Spinner className="h-4 w-4" /> : quickActions({ issue, parentRef: issueRef })}
         </div>
       </Row>
     </ControlLink>

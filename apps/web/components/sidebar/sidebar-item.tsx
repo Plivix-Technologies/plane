@@ -19,6 +19,8 @@ interface AppSidebarItemData {
   onClick?: () => void;
   disabled?: boolean;
   showLabel?: boolean;
+  /** Opens in a new tab */
+  isExternal?: boolean;
 }
 
 interface AppSidebarItemProps {
@@ -40,6 +42,7 @@ interface AppSidebarLinkItemProps {
   href?: string;
   children: React.ReactNode;
   className?: string;
+  isExternal?: boolean;
 }
 
 interface AppSidebarButtonItemProps {
@@ -97,11 +100,15 @@ function AppSidebarItemIcon({ icon, highlight }: AppSidebarItemIconProps) {
   );
 }
 
-function AppSidebarLinkItem({ href, children, className }: AppSidebarLinkItemProps) {
+function AppSidebarLinkItem({ href, children, className, isExternal }: AppSidebarLinkItemProps) {
   if (!href) return null;
 
   return (
-    <Link href={href} className={cn(styles.base, className)}>
+    <Link
+      href={href}
+      className={cn(styles.base, className)}
+      {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
       {children}
     </Link>
   );
@@ -129,7 +136,7 @@ export type AppSidebarItemComponent = React.FC<AppSidebarItemProps> & {
 function AppSidebarItem({ variant = "link", item }: AppSidebarItemProps) {
   if (!item) return null;
 
-  const { icon, isActive, label, href, onClick, disabled, showLabel = true } = item;
+  const { icon, isActive, label, href, onClick, disabled, showLabel = true, isExternal } = item;
 
   const commonItems = (
     <>
@@ -139,7 +146,11 @@ function AppSidebarItem({ variant = "link", item }: AppSidebarItemProps) {
   );
 
   if (variant === "link") {
-    return <AppSidebarLinkItem href={href}>{commonItems}</AppSidebarLinkItem>;
+    return (
+      <AppSidebarLinkItem href={href} isExternal={isExternal}>
+        {commonItems}
+      </AppSidebarLinkItem>
+    );
   }
 
   return (

@@ -12,6 +12,7 @@ import type { EditorRefApi } from "@plane/editor";
 import { EFileAssetType } from "@plane/types";
 import type { TNameDescriptionLoader } from "@plane/types";
 // components
+import { TaskDetailsGrid } from "@/components/plivix/task/details-grid";
 import { DescriptionVersionsRoot } from "@/components/core/description-versions";
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
 // hooks
@@ -27,7 +28,6 @@ import { WorkItemVersionService } from "@/services/issue";
 // local components
 import type { TIssueOperations } from "../issue-detail";
 import { DescriptionOverflow } from "../issue-detail/description-overflow";
-import { IssueDetailMetaRow } from "../issue-detail/detail-meta-row";
 import { IssueParentDetail } from "../issue-detail/parent";
 import { IssueReaction } from "../issue-detail/reactions";
 import { IssueTitleInput } from "../title-input";
@@ -116,7 +116,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         readOnlyClassName="text-h4-semibold"
       />
 
-      <IssueDetailMetaRow
+      <TaskDetailsGrid
         workspaceSlug={workspaceSlug}
         projectId={issue.project_id}
         issueId={issueId}

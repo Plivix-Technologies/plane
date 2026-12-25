@@ -15,6 +15,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TNameDescriptionLoader } from "@plane/types";
 import { EFileAssetType, EIssueServiceType } from "@plane/types";
 // components
+import { TaskDetailsGrid } from "@/components/plivix/task/details-grid";
 import { DescriptionVersionsRoot } from "@/components/core/description-versions";
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
 import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
@@ -29,10 +30,8 @@ import { WorkItemVersionService } from "@/services/issue";
 // local imports
 import { IssueDetailWidgets } from "../issue-detail-widgets";
 import { NameDescriptionUpdateStatus } from "../issue-update-status";
-import { PeekOverviewProperties } from "../peek-overview/properties";
 import { IssueTitleInput } from "../title-input";
 import { DescriptionOverflow } from "./description-overflow";
-import { IssueDetailMetaRow } from "./detail-meta-row";
 import { IssueActivity } from "./issue-activity";
 import { IssueParentDetail } from "./parent";
 import { IssueReaction } from "./reactions";
@@ -140,7 +139,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
           />
         </div>
 
-        <IssueDetailMetaRow
+        <TaskDetailsGrid
           workspaceSlug={workspaceSlug}
           projectId={projectId}
           issueId={issueId}
@@ -232,17 +231,10 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
         issueServiceType={EIssueServiceType.ISSUES}
       />
 
+      {/* On a wide screen the activity has its own pane */}
       {windowSize[0] < 768 && (
-        <PeekOverviewProperties
-          workspaceSlug={workspaceSlug}
-          projectId={projectId}
-          issueId={issueId}
-          issueOperations={issueOperations}
-          disabled={!isEditable || isArchived}
-        />
+        <IssueActivity workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={isArchived} />
       )}
-
-      <IssueActivity workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={isArchived} />
     </>
   );
 });

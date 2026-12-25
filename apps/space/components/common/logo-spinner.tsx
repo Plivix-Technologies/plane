@@ -4,12 +4,12 @@
  * See the LICENSE file for details.
  */
 
-import { PlaneLogo } from "@plane/blocks/icons";
+import { PlivixLoader } from "@plane/blocks/icons";
 
 export function LogoSpinner() {
   return (
-    <div className="flex items-center justify-center" role="status" aria-label="Loading">
-      <PlaneLogo className="h-8 w-auto animate-pulse text-accent-primary sm:h-12" />
+    <div className="flex items-center justify-center">
+      <PlivixLoader className="h-10 sm:h-14" />
     </div>
   );
 }

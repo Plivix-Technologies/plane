@@ -1,3 +1,4 @@
+// oxlint-disable no-shadow -- as in Plane's own code
 /**
  * Copyright (c) 2023-present Plane Software, Inc. and contributors
  * SPDX-License-Identifier: AGPL-3.0-only
@@ -15,6 +16,7 @@ import { EIssuesStoreType } from "@plane/types";
 // assets
 import emptyIssue from "@/app/assets/empty-state/issue.svg?url";
 // components
+import { useIsPhone } from "@/components/plivix/use-is-phone";
 import { EmptyState } from "@/components/common/empty-state";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
@@ -25,7 +27,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 // local components
 import { IssuePeekOverview } from "../peek-overview";
 import { IssueMainContent } from "./main-content";
-import { IssueDetailsSidebar } from "./sidebar";
+import { IssueActivity } from "./issue-activity";
 
 export type TIssueOperations = {
   fetch: (workspaceSlug: string, projectId: string, issueId: string, loader?: boolean) => Promise<void>;
@@ -81,6 +83,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
   } = useIssues(EIssuesStoreType.ARCHIVED);
   const { allowPermissions } = useUserPermissions();
   const { issueDetailSidebarCollapsed } = useAppTheme();
+  const isPhone = useIsPhone();
 
   const issueOperations: TIssueOperations = useMemo(
     () => ({
@@ -239,7 +242,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
         />
       ) : (
         <div className="relative flex h-full w-full overflow-hidden">
-          <div className="h-full min-w-0 flex-1 overflow-y-auto px-8 py-6">
+          <div className="h-full min-w-0 flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-6">
             <IssueMainContent
               workspaceSlug={workspaceSlug}
               projectId={projectId}
@@ -249,18 +252,17 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
               isArchived={is_archived}
             />
           </div>
-          <div
-            className="fixed right-0 z-[5] h-full w-full min-w-[300px] shrink-0 border-l border-subtle bg-surface-1 sm:w-1/2 md:relative md:w-80"
-            style={issueDetailSidebarCollapsed ? { right: "-100vw" } : {}}
-          >
-            <IssueDetailsSidebar
-              workspaceSlug={workspaceSlug}
-              projectId={projectId}
-              issueId={issueId}
-              issueOperations={issueOperations}
-              isEditable={!is_archived && isEditable}
-            />
-          </div>
+          {!isPhone && !issueDetailSidebarCollapsed && (
+            <aside aria-label="Activity" className="h-full w-[400px] shrink-0 border-l border-subtle">
+              <IssueActivity
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                issueId={issueId}
+                disabled={is_archived}
+                isPane
+              />
+            </aside>
+          )}
         </div>
       )}
 

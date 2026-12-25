@@ -17,8 +17,11 @@ import { useTranslation } from "@plane/i18n";
 import type { TNameDescriptionLoader } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
 import { cn } from "@plane/utils";
+// components
+import { useIsPhone } from "@/components/plivix/use-is-phone";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import useLocalStorage from "@/hooks/use-local-storage";
 import useKeypress from "@/hooks/use-keypress";
 import usePeekOverviewOutsideClickDetector from "@/hooks/use-peek-overview-outside-click";
 // local imports
@@ -30,7 +33,6 @@ import type { TPeekModes } from "./header";
 import { IssuePeekOverviewHeader } from "./header";
 import { PeekOverviewIssueDetails } from "./issue-detail";
 import { IssuePeekOverviewLoader } from "./loader";
-import { PeekOverviewProperties } from "./properties";
 
 interface IIssueView {
   workspaceSlug: string;
@@ -61,7 +63,9 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
   // translation
   const { t } = useTranslation();
   // states
-  const [peekMode, setPeekMode] = useState<TPeekModes>("side-peek");
+  const { storedValue: storedMode, setValue: setPeekMode } = useLocalStorage<TPeekModes>("plivix_task_window", "modal");
+  const isPhone = useIsPhone();
+  const peekMode: TPeekModes = isPhone ? "side-peek" : (storedMode ?? "modal");
   const [isSubmitting, setIsSubmitting] = useState<TNameDescriptionLoader>("saved");
   const [isDeleteIssueModalOpen, setIsDeleteIssueModalOpen] = useState(false);
   const [isArchiveIssueModalOpen, setIsArchiveIssueModalOpen] = useState(false);
@@ -130,8 +134,8 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
       ? "absolute z-[25] flex flex-col overflow-hidden rounded-sm border border-subtle bg-surface-1 transition-all duration-300"
       : `h-full w-full`,
     !embedIssue && {
-      "top-0 right-0 bottom-0 w-full border-0 border-l md:w-[50%]": peekMode === "side-peek",
-      "top-[8.33%] left-[8.33%] size-5/6": peekMode === "modal",
+      "top-0 right-0 bottom-0 w-full border-0 border-l md:w-[50%] md:min-w-[560px]": peekMode === "side-peek",
+      "inset-x-[4%] inset-y-6 mx-auto max-w-[1320px] rounded-xl": peekMode === "modal",
       "absolute inset-0 m-4": peekMode === "full-screen",
     }
   );
@@ -211,8 +215,8 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                   }
                 )}
               >
-                {["side-peek", "modal"].includes(peekMode) ? (
-                  <div className="relative flex flex-col px-8 py-5">
+                {peekMode === "side-peek" || embedIssue ? (
+                  <div className="relative flex flex-col px-4 pb-5 md:px-8">
                     <div className="pb-6">
                       <PeekOverviewIssueDetails
                         editorRef={editorRef}
@@ -235,14 +239,6 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                       issueServiceType={EIssueServiceType.ISSUES}
                     />
 
-                    <PeekOverviewProperties
-                      workspaceSlug={workspaceSlug}
-                      projectId={projectId}
-                      issueId={issueId}
-                      issueOperations={issueOperations}
-                      disabled={disabled || is_archived}
-                    />
-
                     <IssueActivity
                       workspaceSlug={workspaceSlug}
                       projectId={projectId}
@@ -251,53 +247,39 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                     />
                   </div>
                 ) : (
-                  <div className="vertical-scrollbar scrollbar-sm flex h-full w-full overflow-auto">
-                    <div className="relative h-full min-w-0 flex-1 space-y-6 overflow-auto p-4 py-5">
-                      <div className="space-y-3">
-                        <PeekOverviewIssueDetails
-                          editorRef={editorRef}
-                          workspaceSlug={workspaceSlug}
-                          projectId={projectId}
-                          issueId={issueId}
-                          issueOperations={issueOperations}
-                          disabled={disabled}
-                          isArchived={is_archived}
-                          isSubmitting={isSubmitting}
-                          setIsSubmitting={(value) => setIsSubmitting(value)}
-                        />
-
-                        <div className="py-2">
-                          <IssueDetailWidgets
-                            workspaceSlug={workspaceSlug}
-                            projectId={projectId}
-                            issueId={issueId}
-                            disabled={disabled}
-                            issueServiceType={EIssueServiceType.ISSUES}
-                          />
-                        </div>
-
-                        <IssueActivity
-                          workspaceSlug={workspaceSlug}
-                          projectId={projectId}
-                          issueId={issueId}
-                          disabled={is_archived}
-                        />
-                      </div>
-                    </div>
-                    <div
-                      className={cn(
-                        "vertical-scrollbar scrollbar-sm h-full w-[400px] shrink-0 overflow-y-auto border-l border-subtle p-4 py-5",
-                        { "pointer-events-none": is_archived }
-                      )}
-                    >
-                      <PeekOverviewProperties
+                  <div className="flex h-full w-full">
+                    <div className="vertical-scrollbar scrollbar-sm h-full min-w-0 flex-1 space-y-6 overflow-y-auto px-8 py-5">
+                      <PeekOverviewIssueDetails
+                        editorRef={editorRef}
                         workspaceSlug={workspaceSlug}
                         projectId={projectId}
                         issueId={issueId}
                         issueOperations={issueOperations}
+                        disabled={disabled}
+                        isArchived={is_archived}
+                        isSubmitting={isSubmitting}
+                        setIsSubmitting={(value) => setIsSubmitting(value)}
+                      />
+                      <IssueDetailWidgets
+                        workspaceSlug={workspaceSlug}
+                        projectId={projectId}
+                        issueId={issueId}
                         disabled={disabled || is_archived}
+                        issueServiceType={EIssueServiceType.ISSUES}
                       />
                     </div>
+                    <aside
+                      aria-label="Activity"
+                      className="h-full w-[38%] max-w-[420px] shrink-0 border-l border-subtle"
+                    >
+                      <IssueActivity
+                        workspaceSlug={workspaceSlug}
+                        projectId={projectId}
+                        issueId={issueId}
+                        disabled={is_archived}
+                        isPane
+                      />
+                    </aside>
                   </div>
                 )}
               </div>

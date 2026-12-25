@@ -15,6 +15,7 @@
  */
 @import "@makeplane/propel/styles";
 @import "./plivix.css";
+@import "./plivix-loader.css";
 @source "../**/*.{ts,tsx}";
 
 * {

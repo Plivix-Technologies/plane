@@ -15,6 +15,8 @@ export { AccentureLogo } from "./brand/accenture-logo";
 export { DolbyLogo } from "./brand/dolby-logo";
 export { PlaneLockup } from "./brand/plane-lockup";
 export { PlaneLogo } from "./brand/plane-logo";
+export { PlivixLoader } from "./brand/plivix-loader";
+export type { PlivixLoaderProps } from "./brand/plivix-loader";
 export { SonyLogo } from "./brand/sony-logo";
 export { ZerodhaLogo } from "./brand/zerodha-logo";
 export { CalendarAfterIcon } from "./calendar-after-icon";

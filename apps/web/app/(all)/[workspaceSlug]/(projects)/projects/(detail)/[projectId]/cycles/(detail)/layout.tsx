@@ -5,16 +5,15 @@
  */
 
 import { Outlet } from "react-router";
-// components
+import { EIssuesStoreType } from "@plane/types";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
-import { CycleIssuesHeader } from "./header";
-import { CycleIssuesMobileHeader } from "./mobile-header";
+import { TasksHeader } from "@/components/plivix/header/tasks-header";
 
 export default function ProjectCycleIssuesLayout() {
   return (
     <>
-      <AppHeader header={<CycleIssuesHeader />} mobileHeader={<CycleIssuesMobileHeader />} />
+      <AppHeader header={<TasksHeader storeType={EIssuesStoreType.CYCLE} />} rowClassName="h-auto px-0!" />
       <ContentWrapper>
         <Outlet />
       </ContentWrapper>

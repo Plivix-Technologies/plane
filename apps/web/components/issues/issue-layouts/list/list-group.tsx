@@ -26,6 +26,7 @@ import { EIssueLayoutTypes } from "@plane/types";
 import { Row } from "@plane/blocks/layout";
 import { cn } from "@plane/utils";
 // components
+import { ListColumnTitles } from "@/components/plivix/list/columns";
 import { ListLoaderItemRow } from "@/components/ui/loader/layouts/list-layout-loader";
 import { useWorkFlowFDragNDrop } from "@/components/workflow";
 // hooks
@@ -264,8 +265,10 @@ export const ListGroup = observer(function ListGroup(props: Props) {
       })}
     >
       <Row
-        className={cn("w-full flex-shrink-0 border-b border-subtle bg-layer-1 py-1 pr-5 hover:bg-layer-1-hover", {
+        className={cn("w-full flex-shrink-0 border-b border-subtle bg-surface-1 pt-4", {
           "sticky top-0 z-[2]": isExpanded && groupIssueCount > 0,
+          "border-transparent": !shouldExpand,
+          "pt-1": !group_by,
         })}
       >
         <HeaderGroupByCard
@@ -285,6 +288,7 @@ export const ListGroup = observer(function ListGroup(props: Props) {
           isExpanded={shouldExpand}
           isEpic={isEpic}
         />
+        {shouldExpand && <ListColumnTitles />}
       </Row>
       {shouldExpand && (
         <div className="relative">
@@ -338,7 +342,7 @@ export const ListGroup = observer(function ListGroup(props: Props) {
                   layout={EIssueLayoutTypes.LIST}
                   QuickAddButton={ListQuickAddIssueButton}
                   prePopulatedData={prePopulateQuickAddData(group_by, group.id)}
-                  containerClassName="border-b border-t border-subtle bg-surface-1 "
+                  containerClassName="border-t border-subtle bg-surface-1"
                   quickAddCallback={quickAddCallback}
                   isEpic={isEpic}
                 />

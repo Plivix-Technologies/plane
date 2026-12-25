@@ -1,0 +1,101 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+import type { MouseEvent, ReactNode, Ref } from "react";
+import Link from "next/link";
+import { ChevronRightOutline } from "@makeplane/propel/icons";
+import { cn } from "@plane/utils";
+import { useAppTheme } from "@/hooks/store/use-app-theme";
+
+type Props = {
+  ref?: Ref<HTMLDivElement>;
+  href: string;
+  icon: ReactNode;
+  label: string;
+  /** How deep in the tree: space 0, folder or list 1, list in a folder 2 */
+  level?: number;
+  isActive?: boolean;
+  isDropTarget?: boolean;
+  count?: number;
+  /** Buttons that show on hover, in place of the count */
+  actions?: ReactNode;
+  isOpen?: boolean;
+  onToggle?: () => void;
+  /** For rows that only open and close, such as folders */
+  onClick?: () => void;
+};
+
+/** One line of the sidebar. The icon turns into an arrow on hover when the row can be opened. */
+export function SidebarRow(props: Props) {
+  const {
+    ref,
+    href,
+    icon,
+    label,
+    level = 0,
+    isActive,
+    isDropTarget,
+    count,
+    actions,
+    isOpen,
+    onToggle,
+    onClick,
+  } = props;
+  const { toggleSidebar } = useAppTheme();
+
+  const handleClick = (event: MouseEvent) => {
+    if (onClick) {
+      event.preventDefault();
+      onClick();
+    } else if (window.innerWidth < 768) toggleSidebar(true);
+  };
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "group/row relative flex h-8 items-center rounded-md pr-1 text-secondary hover:bg-layer-transparent-hover md:h-7",
+        isActive && "bg-accent-subtle text-accent-primary hover:bg-accent-subtle",
+        isDropTarget && "ring-1 ring-accent-strong ring-inset"
+      )}
+      style={{ paddingLeft: 6 + level * 16 }}
+    >
+      <span className="relative grid size-5 shrink-0 place-items-center">
+        <span className={cn("grid place-items-center", onToggle && "group-hover/row:opacity-0")}>{icon}</span>
+        {onToggle && (
+          <button
+            type="button"
+            aria-label={`${isOpen ? "Close" : "Open"} ${label}`}
+            aria-expanded={isOpen}
+            onClick={onToggle}
+            className="absolute inset-0 grid place-items-center rounded-sm text-tertiary opacity-0 group-hover/row:opacity-100 hover:bg-layer-transparent-active focus-visible:opacity-100"
+          >
+            <ChevronRightOutline className={cn("size-3.5 transition-transform", isOpen && "rotate-90")} />
+          </button>
+        )}
+      </span>
+      <Link
+        href={href}
+        onClick={handleClick}
+        draggable={false}
+        aria-current={isActive ? "page" : undefined}
+        className="flex h-full min-w-0 flex-1 items-center rounded-sm pl-2 text-body-xs-medium outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+      >
+        <span className="truncate">{label}</span>
+      </Link>
+      {!!count && (
+        <span
+          className={cn("shrink-0 px-1.5 text-caption-sm-medium text-tertiary", actions && "group-hover/row:hidden")}
+        >
+          {count}
+        </span>
+      )}
+      {actions && (
+        <span className="hidden shrink-0 items-center group-focus-within/row:flex group-hover/row:flex has-[[aria-expanded=true]]:flex">
+          {actions}
+        </span>
+      )}
+    </div>
+  );
+}

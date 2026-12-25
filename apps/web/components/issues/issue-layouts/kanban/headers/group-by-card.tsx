@@ -17,6 +17,8 @@ import { cn } from "@plane/utils";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 // components
+import { StatusPill } from "@/components/plivix/status-pill";
+import { useStatusGroup } from "@/components/plivix/use-status-group";
 import { ExistingIssuesListModal } from "@/components/core/modals/existing-issues-list-modal";
 import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 // constants
@@ -47,6 +49,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
     count,
     collapsedGroups,
     handleCollapsedGroups,
+    group_by,
     issuePayload,
     disableIssueCreation,
     addIssuesToView,
@@ -54,6 +57,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
   } = props;
   // plane hooks
   const { t } = useTranslation();
+  const status = useStatusGroup(group_by, column_id);
   const isCollapsed = !!collapsedGroups?.group_by.includes(column_id);
   // states
   const [isOpen, setIsOpen] = React.useState(false);
@@ -130,14 +134,20 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
         />
       )}
       <div className="relative flex w-full flex-shrink-0 flex-row items-center gap-1">
-        <div className="flex size-5 flex-shrink-0 items-center justify-center overflow-hidden rounded-xs">
-          {icon ? icon : <CircleOutline width={16} height={16} />}
-        </div>
-
-        <div className="relative flex w-full flex-row items-baseline gap-1 overflow-hidden">
-          <div className="line-clamp-1 inline-block truncate overflow-hidden text-body-sm-medium text-primary">
-            {title}
+        {!status && (
+          <div className="flex size-5 flex-shrink-0 items-center justify-center overflow-hidden rounded-xs">
+            {icon ? icon : <CircleOutline width={16} height={16} />}
           </div>
+        )}
+
+        <div className="relative flex w-full flex-row items-center gap-1 overflow-hidden">
+          {status ? (
+            <StatusPill name={title} color={status.color} group={status.group} />
+          ) : (
+            <div className="line-clamp-1 inline-block truncate overflow-hidden text-body-sm-medium text-primary">
+              {title}
+            </div>
+          )}
           <div className="flex-shrink-0 pl-2 text-body-xs-medium text-tertiary">{count || 0}</div>
         </div>
 

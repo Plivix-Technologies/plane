@@ -16,7 +16,7 @@ export const ListQuickAddIssueButton = observer(function ListQuickAddIssueButton
   const { t } = useTranslation();
   return (
     <Row
-      className="flex w-full cursor-pointer items-center gap-2 bg-layer-transparent py-3 hover:bg-layer-transparent-hover"
+      className="flex w-full cursor-pointer items-center gap-2 bg-layer-transparent py-2 pl-7 text-tertiary hover:bg-layer-transparent-hover hover:text-primary"
       onClick={onClick}
     >
       <AddOutline className="h-3.5 w-3.5" />

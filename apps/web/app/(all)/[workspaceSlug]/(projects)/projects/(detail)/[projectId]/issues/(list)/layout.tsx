@@ -4,17 +4,16 @@
  * See the LICENSE file for details.
  */
 
-// components
 import { Outlet } from "react-router";
+import { EIssuesStoreType } from "@plane/types";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
-import { ProjectIssuesHeader } from "./header";
-import { ProjectIssuesMobileHeader } from "./mobile-header";
+import { TasksHeader } from "@/components/plivix/header/tasks-header";
 
 export default function ProjectIssuesLayout() {
   return (
     <>
-      <AppHeader header={<ProjectIssuesHeader />} mobileHeader={<ProjectIssuesMobileHeader />} />
+      <AppHeader header={<TasksHeader storeType={EIssuesStoreType.PROJECT} />} rowClassName="h-auto px-0!" />
       <ContentWrapper>
         <Outlet />
       </ContentWrapper>
