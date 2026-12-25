@@ -22,7 +22,7 @@ import { useMember } from "@/hooks/store/use-member";
 import { plivixService } from "@/services/plivix.service";
 import type { TTeam } from "@/services/plivix.service";
 
-const COLORS = ["#2c2163", "#6647f0", "#0f9d9f", "#0f7fd6", "#2f8f4e", "#e16b16", "#d33d79", "#8d6e63"];
+export const COLORS = ["#2c2163", "#6647f0", "#0f9d9f", "#0f7fd6", "#2f8f4e", "#e16b16", "#d33d79", "#8d6e63"];
 
 type Props = {
   workspaceSlug: string;

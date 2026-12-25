@@ -27,8 +27,9 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser } from "@/hooks/store/user";
 import { chatService } from "@/services/chat.service";
 import type { TMessage } from "@/services/chat.service";
+import { showFailure } from "../form-dialog";
 import { Composer } from "./composer";
-import { chatFailed, chatUrl } from "./use-chat";
+import { chatUrl } from "./use-chat";
 
 const emojiToId = (emoji: string) => Array.from(emoji, (char) => char.codePointAt(0)).join("-");
 
@@ -65,7 +66,7 @@ export const MessageItem = observer(function MessageItem(props: Props) {
     try {
       onChange(await chatService.react(workspaceSlug, message, emoji));
     } catch (error) {
-      chatFailed(error);
+      showFailure(error);
     }
   };
 
@@ -87,7 +88,7 @@ export const MessageItem = observer(function MessageItem(props: Props) {
             await chatService.deleteMessage(workspaceSlug, message);
             onDeleted();
           } catch (error) {
-            chatFailed(error);
+            showFailure(error);
           }
           setIsDeleting(false);
         }}

@@ -10,6 +10,7 @@ from .chat import (
     ReactionEndpoint,
     ReadEndpoint,
 )
+from .goals import GoalEndpoint, TargetEndpoint
 from .task_views import (
     AutomationEndpoint,
     ChecklistEndpoint,
@@ -27,6 +28,7 @@ TASK = f"{PROJECT}/issues/<uuid:issue_id>"
 CHECKLIST = f"{TASK}/checklists/<uuid:checklist_id>/items"
 CHAT = "workspaces/<str:slug>/chat"
 CHANNEL = f"{CHAT}/channels/<uuid:channel_id>/messages"
+GOALS = "workspaces/<str:slug>/goals"
 
 urlpatterns = [
     path("users/me/push-devices/", PushDeviceEndpoint.as_view(), name="plivix-push-devices"),
@@ -92,4 +94,12 @@ urlpatterns = [
         name="plivix-message",
     ),
     path(f"{CHANNEL}/<uuid:pk>/reactions/", ReactionEndpoint.as_view(), name="plivix-message-reactions"),
+    path(f"{GOALS}/", GoalEndpoint.as_view(http_method_names=["get", "post"]), name="plivix-goals"),
+    path(f"{GOALS}/<uuid:pk>/", GoalEndpoint.as_view(http_method_names=["patch", "delete"]), name="plivix-goal"),
+    path(f"{GOALS}/<uuid:goal_id>/targets/", TargetEndpoint.as_view(http_method_names=["post"]), name="plivix-targets"),
+    path(
+        f"{GOALS}/<uuid:goal_id>/targets/<uuid:pk>/",
+        TargetEndpoint.as_view(http_method_names=["patch", "delete"]),
+        name="plivix-target",
+    ),
 ]

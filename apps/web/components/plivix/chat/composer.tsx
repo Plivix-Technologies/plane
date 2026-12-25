@@ -12,7 +12,7 @@ import { LiteTextEditor } from "@/components/editor/lite-text";
 import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
 import { useEditorAsset } from "@/hooks/store/use-editor-asset";
 import { useWorkspace } from "@/hooks/store/use-workspace";
-import { chatFailed } from "./use-chat";
+import { showFailure } from "../form-dialog";
 
 const EMPTY = "<p></p>";
 
@@ -59,7 +59,7 @@ export const Composer = observer(function Composer(props: Props) {
       editorRef.current?.clearEditor();
       setHtml(EMPTY);
     } catch (error) {
-      chatFailed(error);
+      showFailure(error);
     } finally {
       isBusy.current = false;
       setIsSending(false);

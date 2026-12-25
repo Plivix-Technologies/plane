@@ -34,10 +34,11 @@ import { SectionHeader } from "../header/section-header";
 import { SectionPage } from "../section-page";
 import { ChatDialog } from "./chat-dialog";
 import type { TChatDialog } from "./chat-dialog";
+import { showFailure } from "../form-dialog";
 import { Composer } from "./composer";
 import { MessageList } from "./message-list";
 import { ThreadPanel } from "./thread-panel";
-import { chatFailed, chatUrl, useChannelName, useChannels, useMessages } from "./use-chat";
+import { chatUrl, useChannelName, useChannels, useMessages } from "./use-chat";
 
 const textOf = (html: string) =>
   (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -105,7 +106,7 @@ const Conversation = observer(function Conversation({
       await request;
       await mutate();
     } catch (error) {
-      chatFailed(error);
+      showFailure(error);
     }
   };
   const openThread = (message?: TMessage) => router.replace(chatUrl(workspaceSlug, channel.id, message?.id));

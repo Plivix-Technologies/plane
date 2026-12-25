@@ -42,6 +42,8 @@ What Plivix added sits in its own files, so a newer Plane touches as little of i
 - Chat: channels and direct messages in the sidebar (`chat.py`, `components/plivix/chat`). The app asks for new messages
   every 4 seconds while a channel is open. Phones are told about direct messages, mentions and replies (`chat_push.py`).
   Nobody but its members sees a private channel or a conversation, workspace admins included.
+- Goals: `goals.py`, `components/plivix/goals`. A goal is as far as the average of its targets. A target of the type "Tasks"
+  counts the done tasks of its lists each time it is shown. Only its owners and who made it see a private goal.
 - Reports, tab "Dashboard": `components/plivix/reports`. It counts the tasks that the person can open.
 - Notifications on phones: `web_push.py`. Its key comes from `SECRET_KEY`: with a new `SECRET_KEY`, people turn
   notifications on again.

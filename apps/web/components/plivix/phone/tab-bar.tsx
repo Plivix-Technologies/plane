@@ -74,7 +74,7 @@ export const PhoneTabBar = observer(function PhoneTabBar() {
   const isIn = (...paths: string[]) => paths.some((path) => pathname.startsWith(`${base}/${path}`));
   const isMyWork = isIn("my-work");
   const isInbox = isIn("notifications");
-  const isMore = isIn("more", "planner", "teams", "docs", "analytics", "settings", "stickies", "drafts");
+  const isMore = isIn("more", "planner", "teams", "docs", "goals", "analytics", "settings", "stickies", "drafts");
 
   // An open task takes the whole screen
   if (peekIssue) return null;

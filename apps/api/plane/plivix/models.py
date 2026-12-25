@@ -236,3 +236,47 @@ class MessageReaction(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["message", "user", "emoji"], name="plivix_message_reaction_unique")
         ]
+
+
+class Goal(PlivixModel):
+    """Something that people of a workspace want to reach. How far it is comes from its targets."""
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="plivix_goals")
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    color = models.CharField(max_length=7, default="#2c2163")
+    due_date = models.DateField(null=True)
+    # Only the owners and who made it see a private goal
+    is_private = models.BooleanField(default=False)
+    is_archived = models.BooleanField(default=False)
+    owners = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name="plivix_goals", db_table="plivix_goal_owners"
+    )
+
+    class Meta:
+        db_table = "plivix_goals"
+        ordering = ("due_date", "created_at")
+
+
+class Target(PlivixModel):
+    class Type(models.TextChoices):
+        NUMBER = "number"
+        MONEY = "money"
+        DONE = "done"
+        # As many as there are tasks in the lists, and as far as they are done
+        TASKS = "tasks"
+
+    goal = models.ForeignKey(Goal, on_delete=models.CASCADE, related_name="targets")
+    name = models.CharField(max_length=255)
+    type = models.CharField(max_length=10, choices=Type.choices)
+    # Such as "visits" or "Rs"
+    unit = models.CharField(max_length=20, blank=True)
+    start = models.DecimalField(max_digits=18, decimal_places=2, default=0)
+    end = models.DecimalField(max_digits=18, decimal_places=2, default=1)
+    current = models.DecimalField(max_digits=18, decimal_places=2, default=0)
+    lists = models.ManyToManyField("db.Module", blank=True, related_name="+", db_table="plivix_target_lists")
+    sort_order = models.FloatField(default=65535)
+
+    class Meta:
+        db_table = "plivix_targets"
+        ordering = ("sort_order", "created_at")

@@ -6,7 +6,6 @@ import { useCallback } from "react";
 import { uniqBy } from "lodash-es";
 import useSWR from "swr";
 import useSWRInfinite from "swr/infinite";
-import { setToast } from "@plane/blocks/toast";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
 import { chatService } from "@/services/chat.service";
@@ -14,19 +13,6 @@ import type { TChannel, TMessage, TMessagePage } from "@/services/chat.service";
 
 const CHANNELS_EVERY = 15_000;
 const MESSAGES_EVERY = 4_000;
-
-const messageOf = (error: unknown): string | undefined => {
-  if (typeof error === "string") return error;
-  if (error && typeof error === "object" && !(error instanceof Error)) return messageOf(Object.values(error)[0]);
-  return undefined;
-};
-
-export const chatFailed = (error?: unknown) =>
-  setToast({
-    type: "error",
-    title: "That didn't work",
-    message: messageOf(error) ?? "Check your connection and try again.",
-  });
 
 export const chatUrl = (workspaceSlug: string, channelId: string, thread?: string) =>
   `/${workspaceSlug}/chat/${channelId}/${thread ? `?thread=${thread}` : ""}`;
