@@ -7,8 +7,9 @@ from celery import shared_task
 from plane.db.models import Notification
 from plane.utils.exception_logger import log_exception
 
+from .automation import run_automations, run_due_date_automations  # noqa: F401  Celery finds the tasks of an app here
 from .models import PushDevice
-from .repeat import repeat_task  # noqa: F401  Celery finds the tasks of an app in this file
+from .repeat import repeat_task  # noqa: F401
 from .web_push import send
 
 FIELD_NAMES = {

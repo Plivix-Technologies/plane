@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { isEqual, concat, get, indexOf, isEmpty, orderBy, pull, set, uniq, update, clone } from "lodash-es";
+import { isEqual, concat, get, indexOf, isEmpty, orderBy, pull, set, pick, uniq, update, clone } from "lodash-es";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // plane constants
@@ -28,6 +28,7 @@ import type {
 } from "@plane/types";
 import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
 // helpers
+import { afterAutomations, AUTOMATED_PROPERTIES } from "./automated-changes";
 import { convertToISODateString } from "@plane/utils";
 // plane web imports
 // services
@@ -539,6 +540,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     // If shouldUpdateList is true, call fetchParentStats
     // oxlint-disable-next-line no-unused-expressions
     shouldUpdateList && (await this.fetchParentStats(workspaceSlug, projectId));
+    this.fetchAutomatedChanges(workspaceSlug, projectId, response.id);
 
     return response;
   }
@@ -580,12 +582,22 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
       // call fetch Parent Stats
       this.fetchParentStats(workspaceSlug, projectId);
+      this.fetchAutomatedChanges(workspaceSlug, projectId, issueId);
     } catch (error) {
       // If errored out update store again to revert the change
       this.rootIssueStore.issues.updateIssue(issueId, issueBeforeUpdate ?? {});
       this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue);
       throw error;
     }
+  }
+
+  /** Shows what an automation or a repeat did to a task after someone changed it. */
+  fetchAutomatedChanges(workspaceSlug: string, projectId: string, issueId: string) {
+    afterAutomations(projectId, issueId, async (isLatest) => {
+      const issue = await this.issueService.retrieve(workspaceSlug, projectId, issueId);
+      if (isLatest() && this.rootIssueStore.issues.getIssueById(issueId))
+        await this.issueUpdate(workspaceSlug, projectId, issueId, pick(issue, AUTOMATED_PROPERTIES), false);
+    });
   }
 
   /**
