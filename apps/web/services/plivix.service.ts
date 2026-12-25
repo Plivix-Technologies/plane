@@ -23,6 +23,9 @@ export type THierarchy = { folders: TFolder[]; lists: THierarchyList[] };
 
 export type TTeam = { id: string; name: string; color: string; member_ids: string[] };
 
+/** What a browser gives us to reach it when it is closed */
+export type TPushDevice = { endpoint: string; p256dh: string; auth: string };
+
 class PlivixService extends APIService {
   constructor() {
     super(API_BASE_URL);
@@ -61,6 +64,12 @@ class PlivixService extends APIService {
     this.send<TTeam>(this.patch(`/api/workspaces/${slug}/teams/${id}/`, data));
 
   deleteTeam = (slug: string, id: string) => this.send<void>(this.delete(`/api/workspaces/${slug}/teams/${id}/`));
+
+  pushKey = () => this.send<{ public_key: string }>(this.get("/api/users/me/push-devices/"));
+
+  addPushDevice = (device: TPushDevice) => this.send<void>(this.post("/api/users/me/push-devices/", device));
+
+  removePushDevice = (endpoint: string) => this.send<void>(this.delete("/api/users/me/push-devices/", { endpoint }));
 }
 
 export const plivixService = new PlivixService();

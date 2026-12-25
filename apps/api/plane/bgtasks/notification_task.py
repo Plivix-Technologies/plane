@@ -26,6 +26,7 @@ from plane.db.models import (
     UserNotificationPreference,
     ProjectMember,
 )
+from plane.plivix.tasks import push_notifications
 from django.db.models import Subquery
 
 # Third Party imports
@@ -676,6 +677,8 @@ def notifications(
             # Bulk create notifications
             Notification.objects.bulk_create(bulk_notifications, batch_size=100)
             EmailNotificationLog.objects.bulk_create(bulk_email_logs, batch_size=100, ignore_conflicts=True)
+            if bulk_notifications:
+                push_notifications.delay([str(notification.id) for notification in bulk_notifications])
         return
     except Exception as e:
         log_exception(e)

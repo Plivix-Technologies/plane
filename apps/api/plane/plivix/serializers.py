@@ -4,7 +4,8 @@ from rest_framework import serializers
 
 from plane.db.models import WorkspaceMember
 
-from .models import Folder, Team
+from .models import Folder, PushDevice, Team
+from .web_push import decode, is_push_service
 
 
 class FolderSerializer(serializers.ModelSerializer):
@@ -59,3 +60,30 @@ class TeamSerializer(serializers.ModelSerializer):
             **super().to_representation(instance),
             "member_ids": [str(user.id) for user in instance.members.all() if user.id in active],
         }
+
+
+class PushDeviceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PushDevice
+        fields = ["endpoint", "p256dh", "auth"]
+        # An address that is known already is taken over, not refused
+        extra_kwargs = {"endpoint": {"validators": []}}
+
+    def validate_endpoint(self, endpoint):
+        if len(endpoint) > 1000 or not is_push_service(endpoint):
+            raise serializers.ValidationError("This is not the address of a known push service.")
+        return endpoint
+
+    def _validate_key(self, key, length):
+        try:
+            if len(decode(key)) == length:
+                return key
+        except ValueError:
+            pass
+        raise serializers.ValidationError("This is not a valid key.")
+
+    def validate_p256dh(self, key):
+        return self._validate_key(key, 65)
+
+    def validate_auth(self, key):
+        return self._validate_key(key, 16)

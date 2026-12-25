@@ -1,4 +1,4 @@
-# Builds the Android app. It publishes nothing: the APK is in the artifacts of the run.
+# Builds the Android app and puts the APK, with screenshots from an emulator, on the branch "android-app".
 name: Plivix Android app
 
 on:
@@ -76,3 +76,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screens, path: "screen-*.png" }
+
+  # One commit without history: the branch only holds the newest build
+  save:
+    needs: [build, try]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: repo }
+      - uses: actions/download-artifact@v5
+        with: { path: files, merge-multiple: true }
+      - name: Update the branch "android-app"
+        working-directory: repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan android-app
+          git rm -rfq . && cp ../files/* .
+          git add -A && git commit -qm "Android app of $GITHUB_SHA"
+          git push -qf origin android-app

@@ -54,3 +54,14 @@ class Team(PlivixModel):
         db_table = "plivix_teams"
         ordering = ("name",)
         constraints = [models.UniqueConstraint(fields=["workspace", "name"], name="plivix_team_unique_name")]
+
+
+class PushDevice(PlivixModel):
+    """A phone or browser that shows the notifications of the person who made it (`created_by`)."""
+
+    endpoint = models.CharField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=100)
+    auth = models.CharField(max_length=50)
+
+    class Meta:
+        db_table = "plivix_push_devices"

@@ -2,11 +2,12 @@
 
 from django.urls import path
 
-from .views import FolderEndpoint, HierarchyEndpoint, ListFolderEndpoint, TeamEndpoint
+from .views import FolderEndpoint, HierarchyEndpoint, ListFolderEndpoint, PushDeviceEndpoint, TeamEndpoint
 
 PROJECT = "workspaces/<str:slug>/projects/<uuid:project_id>"
 
 urlpatterns = [
+    path("users/me/push-devices/", PushDeviceEndpoint.as_view(), name="plivix-push-devices"),
     path("workspaces/<str:slug>/hierarchy/", HierarchyEndpoint.as_view(), name="plivix-hierarchy"),
     path(f"{PROJECT}/folders/", FolderEndpoint.as_view(http_method_names=["post"]), name="plivix-folders"),
     path(

@@ -22,6 +22,7 @@ import { setToast } from "@plane/blocks/toast";
 import { EUserPermissions, EUserPermissionsLevel, SOURCE_CODE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { PushSwitch } from "../push-switch";
 import { useRailItems } from "../rail-items";
 import { SectionPage } from "../section-page";
 import { useInstallApp } from "./install-app";
@@ -118,6 +119,7 @@ export const MorePage = observer(function MorePage() {
           <Row label="Drafts" icon={<DraftsOutline className="size-5" />} href={`${base}/drafts`} />
         </Group>
         <Group>
+          <PushSwitch className="flex items-center gap-3 px-4 py-3" />
           {isAdmin && (
             <Row
               label="Invite people"

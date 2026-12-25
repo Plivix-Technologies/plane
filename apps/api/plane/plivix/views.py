@@ -10,8 +10,9 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Module, Project, Workspace, WorkspaceMember
 
-from .models import Folder, FolderList, Team
-from .serializers import FolderSerializer, TeamSerializer
+from .models import Folder, FolderList, PushDevice, Team
+from .serializers import FolderSerializer, PushDeviceSerializer, TeamSerializer
+from .web_push import public_key
 
 
 class HierarchyEndpoint(BaseAPIView):
@@ -116,4 +117,26 @@ class TeamEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def delete(self, request, slug, pk):
         get_object_or_404(Team, pk=pk, workspace__slug=slug).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PushDeviceEndpoint(BaseAPIView):
+    """The phones and browsers of the person that is signed in."""
+
+    def get(self, request):
+        return Response({"public_key": public_key()})
+
+    def post(self, request):
+        serializer = PushDeviceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        keys = serializer.validated_data
+        # A browser has one address. When someone else signs in there, it is theirs from then on.
+        PushDevice.objects.update_or_create(
+            endpoint=keys["endpoint"],
+            defaults={"p256dh": keys["p256dh"], "auth": keys["auth"], "created_by": request.user},
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def delete(self, request):
+        PushDevice.objects.filter(endpoint=request.data.get("endpoint"), created_by=request.user).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

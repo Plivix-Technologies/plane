@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "tech.plivix.tasks",
+      "sha256_cert_fingerprints": [
+        "13:AE:B3:85:CF:90:F2:22:97:F0:EB:6F:1C:F2:FF:7A:0B:70:00:87:EA:9D:36:D2:C1:C2:BF:8B:E1:31:3F:2C"
+      ]
+    }
+  }
+]
