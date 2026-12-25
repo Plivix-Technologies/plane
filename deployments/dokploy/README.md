@@ -8,7 +8,7 @@ to get its source, which this public repository does). Never commit a password o
 
 1. Work on a branch, then merge it into `plivix`.
 2. `.github/workflows/plivix-release.yml` builds six images on GitHub's machines and pushes them to
-   `ghcr.io/plivix-technologies/plane`. The server never builds.
+   `ghcr.io/<owner>/<repository>` (now `ghcr.io/plivix-technologies/plane`). The package has to be public. The server never builds.
 3. It then writes the new image names to the branch `deploy`. Dokploy follows that branch and
    pulls the images. Don't edit `deploy` by hand.
 
@@ -33,10 +33,12 @@ What Plivix added sits in its own files, so a newer Plane touches as little of i
   screens. Plane's own components call these.
 - `packages/i18n/src/core/plivix-words.ts`: Plane says project, module, cycle; the team reads space, list, sprint.
   The database and the API keep Plane's names, so `/api/v1` and the links to tasks stay the same.
-- `apps/api/plane/plivix`: folders, teams, checklists, repeating tasks, custom fields and the phones that get
-  notifications, in tables that start with `plivix_` (migrations 0001 to 0004, which run on their own at a release).
+- `apps/api/plane/plivix`: folders, teams, checklists, repeating tasks, custom fields, automations and the phones
+  that get notifications, in tables that start with `plivix_` (migrations 0001 to 0005, which run on their own at a release).
 - Repeating tasks: when a task that repeats is done, the worker opens it again or makes a new copy (`repeat.py`). It is
   started from `bgtasks/issue_activities_task.py`.
+- Automations: "Automate" at the top of a space, for its admins. `automation.py` runs them in the worker after a change,
+  and at 08:00 in the space's time zone for tasks that are due. What an automation changes does not start another one.
 - Reports, tab "Dashboard": `components/plivix/reports`. It counts the tasks that the person can open.
 - Notifications on phones: `web_push.py`. Its key comes from `SECRET_KEY`: with a new `SECRET_KEY`, people turn
   notifications on again.
@@ -53,6 +55,14 @@ custom connector with the address `https://task.plivix.tech/mcp`, sign in, and p
   named "Claude connector" in their profile settings; deleting it there cuts the connection.
 - Connections are kept encrypted in `plane-redis`, database 1. If that is lost, people connect again.
 - Only Claude and programs on the person's own computer may connect: other addresses are refused.
+
+## Moving to another repository
+
+1. Copy all branches to the new repository and make `plivix` its default branch. It has to stay public (AGPL).
+2. Put its address in `SOURCE_CODE_URL` in `packages/constants/src/metadata.ts` and push to `plivix`.
+3. When the release has run, make the new package public.
+4. In Dokploy, change the repository of the existing service "Plane" (branch `deploy`, same compose path) and deploy.
+   Never make a new service for it: the database and the files belong to this one.
 
 ## Taking a newer Plane
 
