@@ -34,22 +34,27 @@ OLD_PROPERTIES = {
 }
 NEW_PROPERTIES = {**OLD_PROPERTIES, "estimate": False, "key": False, "start_date": False}
 
+# In a space, a subtask is shown under its parent. A list keeps showing it on its own, as its parent can be elsewhere.
+NEW_SPACE_FILTERS = {**NEW_FILTERS, "sub_issue": False}
+
 MODELS = ("ProjectUserProperty", "ModuleUserProperties", "CycleUserProperties")
 
 
-def replace(apps, filters, properties):
+def replace(apps, is_forwards, properties):
     for name in MODELS:
         rows = apps.get_model("db", name).objects
-        rows.filter(display_filters=filters[0]).update(display_filters=filters[1])
+        filters = (OLD_FILTERS, NEW_SPACE_FILTERS if name == "ProjectUserProperty" else NEW_FILTERS)
+        old, new = filters if is_forwards else filters[::-1]
+        rows.filter(display_filters=old).update(display_filters=new)
         rows.filter(display_properties=properties[0]).update(display_properties=properties[1])
 
 
 def forwards(apps, schema_editor):
-    replace(apps, (OLD_FILTERS, NEW_FILTERS), (OLD_PROPERTIES, NEW_PROPERTIES))
+    replace(apps, True, (OLD_PROPERTIES, NEW_PROPERTIES))
 
 
 def backwards(apps, schema_editor):
-    replace(apps, (NEW_FILTERS, OLD_FILTERS), (NEW_PROPERTIES, OLD_PROPERTIES))
+    replace(apps, False, (NEW_PROPERTIES, OLD_PROPERTIES))
 
 
 class Migration(migrations.Migration):

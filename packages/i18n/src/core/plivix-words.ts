@@ -30,6 +30,8 @@ const WORDS: [RegExp, string][] = [
   [word("[Ll]abel"), "Tag"],
   [word("[Ll]abels"), "Tags"],
   [word("[Ii]ntake"), "Requests"],
+  [word("[Tt]arget [Dd]ate"), "Due date"],
+  [word("[Tt]arget [Dd]ates"), "Due dates"],
 ];
 
 const LOWER_CASE = /^[a-z]/;
@@ -40,6 +42,7 @@ const WHOLE_TEXTS: Record<string, string> = {
   Page: "Doc",
   Pages: "Docs",
   Analytics: "Reports",
+  "Display Properties": "Columns",
   "Your work": "My tasks",
   "Invalid date. Please enter valid date.": "Set a start and a due date to see the progress over time.",
 };

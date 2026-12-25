@@ -63,7 +63,7 @@ def get_default_display_filters():
         "group_by": "state",
         "order_by": "sort_order",
         "type": None,
-        "sub_issue": True,
+        "sub_issue": False,
         "show_empty_groups": True,
         "layout": "list",
         "calendar_date_range": "",

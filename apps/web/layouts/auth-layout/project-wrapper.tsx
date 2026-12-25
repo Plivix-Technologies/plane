@@ -12,6 +12,7 @@ import useSWR from "swr";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { GANTT_TIMELINE_TYPE } from "@plane/types";
 // components
+import { LogoSpinner } from "@/components/common/logo-spinner";
 import { ProjectAccessRestriction } from "@/components/auth-screens/project/project-access-restriction";
 import {
   PROJECT_DETAILS,
@@ -144,7 +145,12 @@ export const ProjectAuthWrapper = observer(function ProjectAuthWrapper(props: IP
 
   const isProjectLoading = (isParentLoading || isProjectDetailsLoading) && !projectDetailsError;
 
-  if (isProjectLoading) return null;
+  if (isProjectLoading)
+    return (
+      <div className="grid size-full place-items-center">
+        <LogoSpinner />
+      </div>
+    );
 
   if (!isProjectLoading && hasPermissionToCurrentProject === false) {
     return (

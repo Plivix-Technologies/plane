@@ -25,6 +25,19 @@ To go back to an earlier version, revert the commit on `plivix`. A change to the
 - Keep the copyright headers, `LICENSE`, `COPYRIGHT.txt`, and the "Source code" links on the
   sign-in page and in the top bar. The AGPL asks for them.
 
+## The ClickUp-like interface
+
+What Plivix added sits in its own files, so a newer Plane touches as little of it as possible:
+
+- `apps/web/components/plivix`: sidebar, header with view tabs, list columns, home cards, planner, teams, docs, phone
+  screens. Plane's own components call these.
+- `packages/i18n/src/core/plivix-words.ts`: Plane says project, module, cycle; the team reads space, list, sprint.
+  The database and the API keep Plane's names, so `/api/v1` and the links to tasks stay the same.
+- `apps/api/plane/plivix`: folders, teams and the phones that get notifications, in tables that start with `plivix_`.
+- Notifications on phones: `web_push.py`. Its key comes from `SECRET_KEY`: with a new `SECRET_KEY`, people turn
+  notifications on again.
+- `apps/web/public/sw.js` and `manifest.json`: the app on the Home Screen. `apps/android`: the Android app.
+
 ## The connector for Claude
 
 `apps/mcp` lets Claude (and Claude Code) read and manage tasks. In Claude: Settings, Connectors, add a
