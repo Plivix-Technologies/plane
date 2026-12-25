@@ -32,12 +32,12 @@ export const NotificationsProfileSettings = observer(function NotificationsProfi
 
   return (
     <div className="size-full">
+      <PushSwitch className="mb-7 flex items-center gap-4 border-b border-subtle pb-7" />
       <ProfileSettingsHeading
         title={t("account_settings.notifications.heading")}
         description={t("account_settings.notifications.description")}
       />
       <div className="mt-7">
-        <PushSwitch className="flex items-center gap-4 border-b border-subtle pb-4" />
         <NotificationsProfileSettingsForm data={data} />
       </div>
     </div>

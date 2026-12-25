@@ -14,6 +14,9 @@ const OWN_CODE =
   /\/(?:apps\/web\/(?:app|components|store|hooks|helpers)|packages\/(?:constants|blocks|utils|ui)\/(?:src|dist))\/[^?]*\.(?:tsx?|jsx?|mjs)$/;
 const HAS_WORDS = /work item|project|module|cycle|state|label|intake|medium|page/i;
 
+/** The end of a count, such as `${count} modules` */
+const COUNTED = /^ (?:projects|modules|cycles|states|labels)$/;
+
 /** A sentence or a title such as "Work items", never a code word such as "module" or a list of CSS classes. */
 const isReadByPeople = (text: string, isPartOfText: boolean) => {
   const trimmed = text.trim();
@@ -54,7 +57,7 @@ const collectEdits = (node: Node, parent: Node | null, key: string, code: string
     }
     if (node.type === "TemplateElement") {
       const raw = code.slice(node.start, node.end);
-      const text = isReadByPeople(raw, false) && !/[<>]/.test(raw) ? withPlivixWords(raw) : raw;
+      const text = COUNTED.test(raw) || (isReadByPeople(raw, false) && !/[<>]/.test(raw)) ? withPlivixWords(raw) : raw;
       if (text !== raw) edits.push({ start: node.start, end: node.end, text });
     }
   }
