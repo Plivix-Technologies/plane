@@ -17,6 +17,7 @@ type Props = {
   tasks: TIssue[] | undefined;
   isDone: (task: TIssue) => boolean;
   openTask: (projectId: string | null, issueId: string) => void;
+  className?: string;
 };
 
 const TABS = ["To do", "Done"] as const;
@@ -44,7 +45,7 @@ export const TaskRow = observer(function TaskRow({ task, openTask }: { task: TIs
 });
 
 /** The person's tasks by when they are due. */
-export const MyWorkCard = observer(function MyWorkCard({ tasks, isDone, openTask }: Props) {
+export const MyWorkCard = observer(function MyWorkCard({ tasks, isDone, openTask, className }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("To do");
   const [closed, setClosed] = useState<string[]>([]);
 
@@ -66,6 +67,7 @@ export const MyWorkCard = observer(function MyWorkCard({ tasks, isDone, openTask
   return (
     <HomeCard
       title="My Work"
+      className={className}
       actions={
         <div className="flex gap-1" role="group" aria-label="My Work">
           {TABS.map((name) => (

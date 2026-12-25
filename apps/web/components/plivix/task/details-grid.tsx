@@ -12,7 +12,7 @@ import {
   LabelsOutline,
   ListOutline,
   ParentOutline,
-  PriorityOutline,
+  FlagOutline,
   TickCircleOutline,
   TickOutline,
   TimeTrackingOutline,
@@ -21,7 +21,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { DateSelect } from "@plane/blocks/property-select";
 import type { TIssue } from "@plane/types";
-import { getDate, getIssueDueDateClassName, renderFormattedPayloadDate } from "@plane/utils";
+import { cn, getDate, getIssueDueDateClassName, renderFormattedPayloadDate } from "@plane/utils";
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
@@ -37,6 +37,9 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { getTrackedTime } from "./tracked-time";
+
+/** A date reads as text until the mouse is on it. */
+const DATE_CLASSNAME = "border-transparent bg-transparent text-body-xs-medium";
 
 function Row({
   icon: RowIcon,
@@ -136,6 +139,7 @@ export const TaskDetailsGrid = observer(function TaskDetailsGrid(props: Props) {
           <DateSelect
             testId="work-item-start-date-select"
             placeholder="Start"
+            className={DATE_CLASSNAME}
             value={getDate(task.start_date) ?? null}
             onChange={(date) => update({ start_date: toPayload(date) })}
             maxDate={getDate(task.target_date) ?? undefined}
@@ -143,7 +147,7 @@ export const TaskDetailsGrid = observer(function TaskDetailsGrid(props: Props) {
             clearable
             icon={<CalendarOutline />}
             weekStartsOn={profile?.start_of_the_week}
-            variant="select-ghost-md"
+            variant="pill-md"
             tooltipHeading="Start date"
             showTooltip
           />
@@ -158,15 +162,15 @@ export const TaskDetailsGrid = observer(function TaskDetailsGrid(props: Props) {
             minDate={getDate(task.start_date) ?? undefined}
             disabled={disabled}
             clearable
-            className={getIssueDueDateClassName(task.target_date, status?.group)}
+            className={cn(DATE_CLASSNAME, getIssueDueDateClassName(task.target_date, status?.group))}
             icon={<CalendarOutline />}
             weekStartsOn={profile?.start_of_the_week}
-            variant="select-ghost-md"
+            variant="pill-md"
             tooltipHeading="Due date"
             showTooltip
           />
         </Row>
-        <Row icon={PriorityOutline} label="Priority">
+        <Row icon={FlagOutline} label="Priority">
           <PrioritySelect
             testId="work-item-priority-select"
             value={task.priority}

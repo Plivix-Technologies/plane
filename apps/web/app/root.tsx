@@ -37,15 +37,35 @@ import "@fontsource/ibm-plex-mono";
 
 const APP_TITLE = "Plivix Tasks";
 
+/** Width, height and pixel ratio of the iPhones that have a start picture in `public/splash` */
+const IPHONE_SCREENS = [
+  [375, 667, 2],
+  [375, 812, 3],
+  [390, 844, 3],
+  [393, 852, 3],
+  [402, 874, 3],
+  [414, 896, 2],
+  [414, 896, 3],
+  [420, 912, 3],
+  [428, 926, 3],
+  [430, 932, 3],
+  [440, 956, 3],
+];
+
 export const links: LinksFunction = () => [
   { rel: "icon", type: "image/png", sizes: "32x32", href: favicon32 },
   { rel: "icon", type: "image/png", sizes: "16x16", href: favicon16 },
   { rel: "shortcut icon", href: faviconIco },
-  { rel: "manifest", href: "/site.webmanifest.json" },
   { rel: "apple-touch-icon", href: icon512 },
   { rel: "apple-touch-icon", sizes: "180x180", href: icon180 },
   { rel: "apple-touch-icon", sizes: "512x512", href: icon512 },
   { rel: "manifest", href: "/manifest.json" },
+  // iPhones show these while the installed app starts: the still logo, before the moving one takes over
+  ...IPHONE_SCREENS.map(([width, height, ratio]) => ({
+    rel: "apple-touch-startup-image",
+    href: `/splash/${width}x${height}@${ratio}.png`,
+    media: `(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)`,
+  })),
   { rel: "stylesheet", href: globalStyles },
   {
     rel: "preload",
@@ -61,7 +81,10 @@ export function Layout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+        />
         <meta name="theme-color" content="#2c2163" />
         {/* Meta info for PWA */}
         <meta name="application-name" content="Plivix Tasks" />
@@ -121,7 +144,7 @@ export default function Root() {
 // depend on the theme in React: next-themes sets data-theme before the first paint, and CSS does the rest.
 export function HydrateFallback() {
   return (
-    <div className="relative flex h-screen w-full items-center justify-center bg-canvas">
+    <div className="relative flex h-dvh w-full items-center justify-center bg-canvas">
       <LogoSpinner />
     </div>
   );

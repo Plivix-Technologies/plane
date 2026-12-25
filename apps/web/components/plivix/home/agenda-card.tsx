@@ -15,10 +15,11 @@ type Props = {
   workspaceSlug: string;
   tasks: TIssue[] | undefined;
   openTask: (projectId: string | null, issueId: string) => void;
+  className?: string;
 };
 
 /** One day of the person's tasks, with the coming week to choose from. */
-export const AgendaCard = observer(function AgendaCard({ workspaceSlug, tasks, openTask }: Props) {
+export const AgendaCard = observer(function AgendaCard({ workspaceSlug, tasks, openTask, className }: Props) {
   const today = startOfDay(new Date());
   const [day, setDay] = useState(today);
   const onDay = (date: Date) =>
@@ -32,6 +33,7 @@ export const AgendaCard = observer(function AgendaCard({ workspaceSlug, tasks, o
   return (
     <HomeCard
       title="Agenda"
+      className={className}
       actions={
         <Link href={`/${workspaceSlug}/planner`} className="text-caption-md-medium text-accent-primary hover:underline">
           Open Planner

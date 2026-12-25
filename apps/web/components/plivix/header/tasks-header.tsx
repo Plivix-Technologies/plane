@@ -44,6 +44,7 @@ import { WorkItemsModal } from "@/components/analytics/work-items/modal";
 import { CycleQuickActions } from "@/components/cycles/quick-actions";
 import { DisplayFiltersSelection, FiltersDropdown } from "@/components/issues/issue-layouts/filters";
 import { ModuleQuickActions } from "@/components/modules";
+import { PhoneBackButton } from "../phone/back-button";
 import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { useHierarchy } from "@/components/plivix/use-hierarchy";
 import { CreateUpdateProjectViewModal } from "@/components/views/modal";
@@ -165,6 +166,9 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
       {/* Where you are */}
       <div ref={parentRef} className="flex h-11 items-center justify-between gap-2 px-3 md:px-4">
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5">
+          <span className="-ml-2 md:hidden">
+            <PhoneBackButton />
+          </span>
           {project ? (
             <Link href={`${base}/issues`} className={cn(crumbClassName, !title && "text-primary")}>
               <SpaceAvatar id={project.id} name={project.name} logo={project.logo_props} />

@@ -4,15 +4,19 @@
  * See the LICENSE file for details.
  */
 
+// oxlint-disable promise/always-return -- as in Plane's own code
+
 import { initPromise } from "@plane/i18n";
 import { startTransition, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
 
+import { setupInstalledApp } from "@/components/plivix/phone/install-app";
 import polyfills from "@/lib/polyfills";
 import { isStaleAssetErrorMessage, recoverFromStaleAsset } from "@/lib/stale-asset-error";
 
 void polyfills;
+setupInstalledApp();
 
 // Production-only: in dev these errors come from the dev server itself (restarts,
 // stale optimized deps) and auto-reloading would mask them.

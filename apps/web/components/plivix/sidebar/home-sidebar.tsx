@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
@@ -26,19 +25,16 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { ScrollArea } from "@makeplane/propel/components/scroll-area";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useOutsideClickDetector } from "@plane/hooks";
 // components
 import { AppSidebarToggleButton } from "@/components/sidebar/sidebar-toggle-button";
 import { SidebarFavoritesMenu } from "@/components/workspace/sidebar/favorites/favorites-menu";
 // hooks
-import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useFavorite } from "@/hooks/store/use-favorite";
 import { usePowerK } from "@/hooks/store/use-power-k";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
-import useSize from "@/hooks/use-window-size";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 import { SidebarRow } from "./row";
 import { SpacesTree } from "./spaces-tree";
@@ -52,15 +48,12 @@ function Count({ value }: { value: number }): ReactNode {
   );
 }
 
-/** The sidebar next to the rail: inbox, my tasks, favorites, and the spaces. */
-export const HomeSidebar = observer(function HomeSidebar() {
+/** The sidebar next to the rail: inbox, my tasks, favorites, and the spaces. On a phone it is a page. */
+export const HomeSidebar = observer(function HomeSidebar({ isPage = false }: { isPage?: boolean }) {
   const { workspaceSlug: slug } = useParams();
   const pathname = usePathname();
   const workspaceSlug = slug?.toString() ?? "";
-  const ref = useRef<HTMLDivElement>(null);
-  const [windowWidth] = useSize();
   // store hooks
-  const { sidebarCollapsed, toggleSidebar } = useAppTheme();
   const { toggleCreateIssueModal, toggleCreateProjectModal } = useCommandPalette();
   const { togglePowerKModal } = usePowerK();
   const { joinedProjectIds } = useProject();
@@ -78,22 +71,12 @@ export const HomeSidebar = observer(function HomeSidebar() {
     unreadNotificationsCount.total_unread_notifications_count +
     unreadNotificationsCount.mention_unread_notifications_count;
 
-  useOutsideClickDetector(ref, () => {
-    if (sidebarCollapsed === false && window.innerWidth < 768) toggleSidebar();
-  });
-
-  // The sidebar covers the page on a phone, so it starts closed there
-  useEffect(() => {
-    if (windowWidth < 768 && !sidebarCollapsed) toggleSidebar();
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [windowWidth]);
-
   return (
-    <div ref={ref} className="relative flex h-full w-full animate-fade-in flex-col">
+    <div className="relative flex h-full w-full animate-fade-in flex-col">
       <div className="flex h-12 shrink-0 items-center justify-between gap-1 pr-2 pl-4">
         <span className="text-body-md-semibold text-primary">Home</span>
         <div className="flex items-center gap-1">
-          <AppSidebarToggleButton />
+          {!isPage && <AppSidebarToggleButton />}
           <IconButton
             variant="ghost"
             size="sm"

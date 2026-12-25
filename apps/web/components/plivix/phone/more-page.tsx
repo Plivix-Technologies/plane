@@ -1,0 +1,142 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { observer } from "mobx-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  ChevronRightOutline,
+  DownloadOutline,
+  DraftsOutline,
+  Github,
+  LogOutOutline,
+  MoreHorizontalOutline,
+  SettingsOutline,
+  StickyNoteOutline,
+  UserPlusOutline,
+} from "@makeplane/propel/icons";
+import { setToast } from "@plane/blocks/toast";
+import { EUserPermissions, EUserPermissionsLevel, SOURCE_CODE_URL } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useRailItems } from "../rail-items";
+import { SectionPage } from "../section-page";
+import { useInstallApp } from "./install-app";
+
+const ROW =
+  "flex h-13 w-full items-center gap-3 px-4 text-left text-body-sm-medium text-primary outline-none active:bg-layer-transparent-active";
+
+function Row({
+  icon,
+  label,
+  href,
+  isExternal,
+}: {
+  icon: ReactNode;
+  label: string;
+  href: string;
+  isExternal?: boolean;
+}) {
+  const content = (
+    <>
+      <span className="grid size-6 place-items-center text-secondary">{icon}</span>
+      <span className="flex-1">{label}</span>
+      <ChevronRightOutline className="size-4 text-placeholder" />
+    </>
+  );
+  return isExternal ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={ROW}>
+      {content}
+    </a>
+  ) : (
+    <Link href={href} className={ROW}>
+      {content}
+    </Link>
+  );
+}
+
+const Group = ({ children }: { children: ReactNode }) => (
+  <div className="divide-y divide-subtle overflow-hidden rounded-xl border border-subtle bg-surface-1">{children}</div>
+);
+
+/** Everything that has no place of its own in the bar at the bottom of a phone. */
+export const MorePage = observer(function MorePage() {
+  const { workspaceSlug } = useParams();
+  const { t } = useTranslation();
+  const { signOut } = useUser();
+  const { allowPermissions } = useUserPermissions();
+  const sections = useRailItems().filter(({ label, shouldRender }) => shouldRender && label !== "Home");
+  const { way, install } = useInstallApp();
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const base = `/${workspaceSlug}`;
+  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
+
+  const handleSignOut = () =>
+    signOut().catch(() =>
+      setToast({
+        type: "error",
+        title: t("auth.sign_out.toast.error.title"),
+        message: t("auth.sign_out.toast.error.message"),
+      })
+    );
+
+  return (
+    <SectionPage icon={<MoreHorizontalOutline className="size-4 text-tertiary" />} title="More">
+      <div className="mx-auto flex min-h-full max-w-lg flex-col gap-4 bg-layer-1 p-3">
+        {way && (
+          <Group>
+            <button
+              type="button"
+              aria-expanded={way === "by-hand" ? isHelpOpen : undefined}
+              onClick={() => (way === "prompt" ? void install() : setIsHelpOpen(!isHelpOpen))}
+              className={ROW}
+            >
+              <span className="grid size-6 place-items-center text-accent-primary">
+                <DownloadOutline className="size-5" />
+              </span>
+              <span className="flex-1 text-accent-primary">Install the app</span>
+            </button>
+            {isHelpOpen && (
+              <ol className="list-decimal px-4 py-3 pl-8 text-body-xs-regular text-secondary">
+                <li>Open this page in Safari.</li>
+                <li>Tap Share, the square with an arrow.</li>
+                <li>Tap “Add to Home Screen”, then “Add”.</li>
+              </ol>
+            )}
+          </Group>
+        )}
+        <Group>
+          {sections.map(({ label, icon, href, isExternal }) => (
+            <Row key={label} label={label ?? ""} icon={icon} href={href ?? base} isExternal={isExternal} />
+          ))}
+        </Group>
+        <Group>
+          <Row label="Notepad" icon={<StickyNoteOutline className="size-5" />} href={`${base}/stickies`} />
+          <Row label="Drafts" icon={<DraftsOutline className="size-5" />} href={`${base}/drafts`} />
+        </Group>
+        <Group>
+          {isAdmin && (
+            <Row
+              label="Invite people"
+              icon={<UserPlusOutline className="size-5" />}
+              href={`${base}/settings/members`}
+            />
+          )}
+          <Row label="Settings" icon={<SettingsOutline className="size-5" />} href={`${base}/settings`} />
+          <Row label="Source code" icon={<Github className="size-5" />} href={SOURCE_CODE_URL} isExternal />
+        </Group>
+        <Group>
+          <button type="button" onClick={() => void handleSignOut()} className={ROW}>
+            <span className="grid size-6 place-items-center text-danger-primary">
+              <LogOutOutline className="size-5" />
+            </span>
+            <span className="flex-1 text-danger-primary">{t("sign_out")}</span>
+          </button>
+        </Group>
+      </div>
+    </SectionPage>
+  );
+});

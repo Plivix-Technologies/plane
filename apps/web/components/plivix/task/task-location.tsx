@@ -31,8 +31,8 @@ export const TaskLocation = observer(function TaskLocation({ workspaceSlug, task
       </Link>
       {folder && (
         <>
-          <span className="text-placeholder">/</span>
-          <span className={`${crumb} hidden sm:flex`}>
+          <span className="hidden text-placeholder sm:inline">/</span>
+          <span className={`${crumb} max-sm:hidden`}>
             <FolderOutline className="size-3.5 shrink-0 text-tertiary" />
             <span className="truncate">{folder.name}</span>
           </span>

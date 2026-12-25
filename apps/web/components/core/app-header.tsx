@@ -17,15 +17,17 @@ export interface AppHeaderProps {
   mobileHeader?: ReactNode;
   className?: string;
   rowClassName?: string;
+  /** The header places the back button of the phone layout itself */
+  hasBackButton?: boolean;
 }
 
 export const AppHeader = observer(function AppHeader(props: AppHeaderProps) {
-  const { header, mobileHeader, className, rowClassName } = props;
+  const { header, mobileHeader, className, rowClassName, hasBackButton } = props;
 
   return (
     <div className={cn("z-[18]", className)}>
       <Row className={cn("flex h-12 w-full items-center gap-2 border-b border-subtle bg-surface-1", rowClassName)}>
-        <ExtendedAppHeader header={header} />
+        <ExtendedAppHeader header={header} hasBackButton={hasBackButton} />
       </Row>
       {/* eslint-disable-next-line oxc/const-comparisons */}
       {mobileHeader && mobileHeader}

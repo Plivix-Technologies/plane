@@ -178,7 +178,9 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
             </span>
           )}
           {currentUser && !isArchived && (
-            <IssueSubscription workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
+            <span className="hidden sm:block">
+              <IssueSubscription workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
+            </span>
           )}
           <Tooltip label={t("common.actions.copy_link")} disabled={isMobile}>
             <IconButton
@@ -205,18 +207,20 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
               isPeekMode
             />
           )}
-          <Tooltip label={t("issue.open_in_full_screen")} disabled={isMobile}>
-            <IconButtonElement
-              variant="ghost"
-              size="md"
-              aria-label={t("issue.open_in_full_screen")}
-              render={<Link href={workItemLink} onClick={() => removeRoutePeekId()} />}
-            >
-              <Icon icon={ArrowExpandOutline} />
-            </IconButtonElement>
-          </Tooltip>
+          <span className="hidden md:block">
+            <Tooltip label={t("issue.open_in_full_screen")} disabled={isMobile}>
+              <IconButtonElement
+                variant="ghost"
+                size="md"
+                aria-label={t("issue.open_in_full_screen")}
+                render={<Link href={workItemLink} onClick={() => removeRoutePeekId()} />}
+              >
+                <Icon icon={ArrowExpandOutline} />
+              </IconButtonElement>
+            </Tooltip>
+          </span>
           {currentMode && embedIssue === false && (
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden shrink-0 items-center gap-2 md:flex">
               <Select<TPeekOption>
                 getValues={() => PEEK_OPTIONS}
                 value={currentMode}

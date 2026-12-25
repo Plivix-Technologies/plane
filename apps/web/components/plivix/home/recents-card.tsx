@@ -17,10 +17,10 @@ import { HomeCard, HomeCardEmpty, HomeRow } from "./card";
 
 const workspaceService = new WorkspaceService();
 
-type Props = { workspaceSlug: string; openTask: (projectId: string, issueId: string) => void };
+type Props = { workspaceSlug: string; openTask: (projectId: string, issueId: string) => void; className?: string };
 
 /** What the person opened last: tasks, docs and spaces. */
-export const RecentsCard = observer(function RecentsCard({ workspaceSlug, openTask }: Props) {
+export const RecentsCard = observer(function RecentsCard({ workspaceSlug, openTask, className }: Props) {
   const router = useRouter();
   const { getProjectById } = useProject();
   const { getStateById } = useProjectState();
@@ -84,7 +84,7 @@ export const RecentsCard = observer(function RecentsCard({ workspaceSlug, openTa
 
   const rows = recents?.filter(({ entity_data }) => entity_data);
   return (
-    <HomeCard title="Recents">
+    <HomeCard title="Recents" className={className}>
       {rows?.length === 0 && <HomeCardEmpty>The tasks, docs and spaces you open will show here.</HomeCardEmpty>}
       {rows?.map(renderRow)}
     </HomeCard>

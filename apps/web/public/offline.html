@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2c2163" />
+    <title>Plivix Tasks</title>
+    <style>
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #2c2163;
+        color: #fff;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      h1 {
+        margin: 24px 0 8px;
+        font-size: 20px;
+      }
+      p {
+        margin: 0 0 24px;
+        color: #d3cbff;
+      }
+      button {
+        padding: 12px 24px;
+        border: 0;
+        border-radius: 8px;
+        background: #d3cbff;
+        color: #2c2163;
+        font: 600 16px system-ui, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg width="72" height="112" viewBox="172 98 168 316" fill="#d3cbff" aria-hidden="true">
+        <path d="M172.500 169 265 223V413L172.500 359ZM232.500 98 339 159.500V235.500L232.500 176ZM276 265 339 236V330.500L276 295Z" />
+      </svg>
+      <h1>No internet</h1>
+      <p>Plivix Tasks opens again when you are online.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+      addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

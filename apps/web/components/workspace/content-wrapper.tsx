@@ -10,6 +10,8 @@ import { observer } from "mobx-react";
 import { cn } from "@plane/utils";
 import { AppRailRoot } from "@/components/navigation";
 import { useAppRailVisibility } from "@/lib/app-rail";
+import { PhoneTabBar } from "@/components/plivix/phone/tab-bar";
+import { useIsPhone } from "@/components/plivix/use-is-phone";
 import { TopNavigationRoot } from "@/components/navigation/top-navigation-root";
 
 export const WorkspaceContentWrapper = observer(function WorkspaceContentWrapper({
@@ -19,6 +21,17 @@ export const WorkspaceContentWrapper = observer(function WorkspaceContentWrapper
 }) {
   // Use the context to determine if app rail should render
   const { shouldRenderAppRail } = useAppRailVisibility();
+
+  const isPhone = useIsPhone();
+
+  // A phone has the page and a bar of tabs under it, as an app does
+  if (isPhone)
+    return (
+      <div className="relative flex size-full flex-col overflow-hidden bg-surface-1">
+        <div className="relative min-h-0 w-full flex-1 overflow-hidden">{children}</div>
+        <PhoneTabBar />
+      </div>
+    );
 
   return (
     <div className="plivix-frame relative flex size-full flex-col overflow-hidden transition-all duration-300 ease-in-out">

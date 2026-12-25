@@ -13,7 +13,11 @@ import { TasksHeader } from "@/components/plivix/header/tasks-header";
 export default function ProjectCycleIssuesLayout() {
   return (
     <>
-      <AppHeader header={<TasksHeader storeType={EIssuesStoreType.CYCLE} />} rowClassName="h-auto px-0!" />
+      <AppHeader
+        header={<TasksHeader storeType={EIssuesStoreType.CYCLE} />}
+        rowClassName="h-auto px-0!"
+        hasBackButton
+      />
       <ContentWrapper>
         <Outlet />
       </ContentWrapper>

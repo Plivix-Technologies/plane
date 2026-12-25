@@ -156,3 +156,19 @@
     color: var(--txt-primary);
   }
 }
+
+/* iPhones zoom into a page when a field has text smaller than this. */
+@media (max-width: 767px) and (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* The keyboard needs the room of the bar of tabs. */
+  @media (max-height: 480px) {
+    .phone-tab-bar {
+      display: none;
+    }
+  }
+}
