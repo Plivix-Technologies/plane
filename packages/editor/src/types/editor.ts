@@ -153,7 +153,7 @@ export type EditorTitleRefApi = EditorRefApi;
 
 // editor props
 export type IEditorProps = {
-  autofocus?: boolean;
+  autofocus?: boolean | "end";
   bubbleMenuEnabled?: boolean;
   containerClassName?: string;
   displayConfig?: TDisplayConfig;

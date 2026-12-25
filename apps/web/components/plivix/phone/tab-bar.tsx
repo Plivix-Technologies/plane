@@ -23,6 +23,7 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useChatCount } from "../chat/use-chat";
 
 type TabProps = {
   href: string;
@@ -64,6 +65,7 @@ export const PhoneTabBar = observer(function PhoneTabBar() {
   const { unreadNotificationsCount } = useWorkspaceNotifications();
   const { toggleCreateIssueModal, toggleCreateProjectModal } = useCommandPalette();
   const { peekIssue } = useIssueDetail();
+  const chatCount = useChatCount(workspaceSlug?.toString());
   const { joinedProjectIds } = useProject();
   const { allowPermissions } = useUserPermissions();
 
@@ -89,6 +91,7 @@ export const PhoneTabBar = observer(function PhoneTabBar() {
           icon={HomeOutline}
           activeIcon={HomeFilled}
           isActive={!isMyWork && !isInbox && !isMore}
+          count={chatCount}
         />
         {isMember && (
           <>

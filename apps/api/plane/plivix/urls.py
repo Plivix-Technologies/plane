@@ -2,6 +2,14 @@
 
 from django.urls import path
 
+from .chat import (
+    ChannelEndpoint,
+    ChannelMemberEndpoint,
+    DirectEndpoint,
+    MessageEndpoint,
+    ReactionEndpoint,
+    ReadEndpoint,
+)
 from .task_views import (
     AutomationEndpoint,
     ChecklistEndpoint,
@@ -17,6 +25,8 @@ from .views import FolderEndpoint, HierarchyEndpoint, ListFolderEndpoint, PushDe
 PROJECT = "workspaces/<str:slug>/projects/<uuid:project_id>"
 TASK = f"{PROJECT}/issues/<uuid:issue_id>"
 CHECKLIST = f"{TASK}/checklists/<uuid:checklist_id>/items"
+CHAT = "workspaces/<str:slug>/chat"
+CHANNEL = f"{CHAT}/channels/<uuid:channel_id>/messages"
 
 urlpatterns = [
     path("users/me/push-devices/", PushDeviceEndpoint.as_view(), name="plivix-push-devices"),
@@ -66,4 +76,20 @@ urlpatterns = [
         ChecklistItemEndpoint.as_view(http_method_names=["patch", "delete"]),
         name="plivix-checklist-item",
     ),
+    path(f"{CHAT}/channels/", ChannelEndpoint.as_view(http_method_names=["get", "post"]), name="plivix-channels"),
+    path(
+        f"{CHAT}/channels/<uuid:pk>/",
+        ChannelEndpoint.as_view(http_method_names=["patch", "delete"]),
+        name="plivix-channel",
+    ),
+    path(f"{CHAT}/direct/", DirectEndpoint.as_view(), name="plivix-direct"),
+    path(f"{CHAT}/channels/<uuid:pk>/members/", ChannelMemberEndpoint.as_view(), name="plivix-channel-members"),
+    path(f"{CHAT}/channels/<uuid:pk>/read/", ReadEndpoint.as_view(), name="plivix-channel-read"),
+    path(f"{CHANNEL}/", MessageEndpoint.as_view(http_method_names=["get", "post"]), name="plivix-messages"),
+    path(
+        f"{CHANNEL}/<uuid:pk>/",
+        MessageEndpoint.as_view(http_method_names=["patch", "delete"]),
+        name="plivix-message",
+    ),
+    path(f"{CHANNEL}/<uuid:pk>/reactions/", ReactionEndpoint.as_view(), name="plivix-message-reactions"),
 ]

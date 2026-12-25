@@ -33,12 +33,15 @@ What Plivix added sits in its own files, so a newer Plane touches as little of i
   screens. Plane's own components call these.
 - `packages/i18n/src/core/plivix-words.ts`: Plane says project, module, cycle; the team reads space, list, sprint.
   The database and the API keep Plane's names, so `/api/v1` and the links to tasks stay the same.
-- `apps/api/plane/plivix`: folders, teams, checklists, repeating tasks, custom fields, automations and the phones
-  that get notifications, in tables that start with `plivix_` (migrations 0001 to 0005, which run on their own at a release).
+- `apps/api/plane/plivix`: folders, teams, checklists, repeating tasks, custom fields, automations, chat and the
+  phones that get notifications, in tables that start with `plivix_` (migrations 0001 to 0006, which run on their own at a release).
 - Repeating tasks: when a task that repeats is done, the worker opens it again or makes a new copy (`repeat.py`). It is
   started from `bgtasks/issue_activities_task.py`.
 - Automations: "Automate" at the top of a space, for its admins. `automation.py` runs them in the worker after a change,
   and at 08:00 in the space's time zone for tasks that are due. What an automation changes does not start another one.
+- Chat: channels and direct messages in the sidebar (`chat.py`, `components/plivix/chat`). The app asks for new messages
+  every 4 seconds while a channel is open. Phones are told about direct messages, mentions and replies (`chat_push.py`).
+  Nobody but its members sees a private channel or a conversation, workspace admins included.
 - Reports, tab "Dashboard": `components/plivix/reports`. It counts the tasks that the person can open.
 - Notifications on phones: `web_push.py`. Its key comes from `SECRET_KEY`: with a new `SECRET_KEY`, people turn
   notifications on again.

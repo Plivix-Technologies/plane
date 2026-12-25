@@ -4,6 +4,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class PlivixModel(models.Model):
@@ -176,3 +177,62 @@ class Automation(PlivixModel):
     class Meta:
         db_table = "plivix_automations"
         ordering = ("created_at",)
+
+
+class Channel(PlivixModel):
+    """A place to chat: a channel with a name, or a conversation between a few people."""
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="plivix_channels")
+    name = models.CharField(max_length=80, blank=True)
+    topic = models.CharField(max_length=250, blank=True)
+    # Everyone in the workspace but guests can find and join a channel that is not private
+    is_private = models.BooleanField(default=False)
+    # Set for a conversation: the same people always get the same one
+    direct_key = models.CharField(max_length=64, null=True)
+    last_message_at = models.DateTimeField(null=True)
+
+    class Meta:
+        db_table = "plivix_channels"
+        ordering = ("name", "created_at")
+        constraints = [models.UniqueConstraint(fields=["workspace", "direct_key"], name="plivix_channel_unique_direct")]
+
+
+class ChannelMember(models.Model):
+    channel = models.ForeignKey(Channel, on_delete=models.CASCADE, related_name="members")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="plivix_channels")
+    last_read_at = models.DateTimeField(default=timezone.now)
+    is_muted = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "plivix_channel_members"
+        constraints = [models.UniqueConstraint(fields=["channel", "user"], name="plivix_channel_member_unique")]
+
+
+class Message(PlivixModel):
+    channel = models.ForeignKey(Channel, on_delete=models.CASCADE, related_name="messages")
+    # The message that this one replies to. Replies have no replies of their own.
+    parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, related_name="replies")
+    html = models.TextField(blank=True)
+    # The ids of the people that are mentioned
+    mentions = models.JSONField(default=list, blank=True)
+    edited_at = models.DateTimeField(null=True)
+    # The text is gone, the row stays for its replies
+    is_deleted = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "plivix_messages"
+        ordering = ("-created_at", "-id")
+        indexes = [models.Index(fields=["channel", "-created_at"], name="plivix_message_channel_idx")]
+
+
+class MessageReaction(models.Model):
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="reactions")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    emoji = models.CharField(max_length=50)
+
+    class Meta:
+        db_table = "plivix_message_reactions"
+        ordering = ("id",)
+        constraints = [
+            models.UniqueConstraint(fields=["message", "user", "emoji"], name="plivix_message_reaction_unique")
+        ]

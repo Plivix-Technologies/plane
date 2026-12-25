@@ -36,6 +36,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
+import { ChatTree } from "./chat-tree";
 import { SidebarRow } from "./row";
 import { SpacesTree } from "./spaces-tree";
 
@@ -168,6 +169,7 @@ export const HomeSidebar = observer(function HomeSidebar({ isPage = false }: { i
             </div>
             {isMember && !isEmpty(groupedFavorites) && <SidebarFavoritesMenu />}
             <SpacesTree />
+            <ChatTree />
           </div>
         </ScrollArea>
       </div>

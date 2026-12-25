@@ -1,0 +1,257 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+import { useState } from "react";
+import { observer } from "mobx-react";
+import { Avatar } from "@makeplane/propel/components/avatar";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
+import {
+  AddWorkItemOutline,
+  DeleteOutline,
+  EditOutline,
+  LinkOutline,
+  MoreHorizontalOutline,
+  ReplyOutline,
+} from "@makeplane/propel/icons";
+import { ConfirmDialog } from "@plane/blocks/dialog";
+import { stringToEmoji } from "@plane/blocks/emoji-icon-picker";
+import { EmojiReactionButton, EmojiReactionGroup, EmojiReactionPicker } from "@plane/blocks/emoji-reaction";
+import { setToast } from "@plane/blocks/toast";
+import { calculateTimeAgo, cn, copyUrlToClipboard, getFileURL, renderFormattedTime } from "@plane/utils";
+import { LiteTextEditor } from "@/components/editor/lite-text";
+import { useMember } from "@/hooks/store/use-member";
+import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useUser } from "@/hooks/store/user";
+import { chatService } from "@/services/chat.service";
+import type { TMessage } from "@/services/chat.service";
+import { Composer } from "./composer";
+import { chatFailed, chatUrl } from "./use-chat";
+
+const emojiToId = (emoji: string) => Array.from(emoji, (char) => char.codePointAt(0)).join("-");
+
+type Props = {
+  workspaceSlug: string;
+  message: TMessage;
+  /** The message before it is from the same person, a moment ago */
+  isFollowUp?: boolean;
+  canWrite: boolean;
+  /** Admins remove any message from a channel */
+  canDeleteAll: boolean;
+  onChange: (message: TMessage) => void;
+  onDeleted: () => void;
+  /** Opens the replies. A message in a thread has none of its own. */
+  onReply?: () => void;
+  onCreateTask?: (message: TMessage) => void;
+};
+
+export const MessageItem = observer(function MessageItem(props: Props) {
+  const { workspaceSlug, message, isFollowUp, canWrite, canDeleteAll, onChange, onDeleted, onReply, onCreateTask } =
+    props;
+  const { getUserDetails } = useMember();
+  const { getWorkspaceBySlug } = useWorkspace();
+  const { data: me } = useUser();
+  const [isPicking, setIsPicking] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const author = getUserDetails(message.created_by ?? "");
+  const name = author?.display_name ?? "Someone who left";
+  const isMine = message.created_by === me?.id;
+  const time = renderFormattedTime(message.created_at, "12-hour");
+
+  const react = async (emoji: string) => {
+    try {
+      onChange(await chatService.react(workspaceSlug, message, emoji));
+    } catch (error) {
+      chatFailed(error);
+    }
+  };
+
+  return (
+    <article
+      aria-label={`${name}, ${time}`}
+      // A tap gives it focus, which shows its buttons on a phone
+      tabIndex={-1}
+      className={cn(
+        "group/message relative flex gap-3 px-4 py-0.5 outline-none hover:bg-layer-transparent-hover md:px-5",
+        !isFollowUp && "mt-3"
+      )}
+    >
+      <ConfirmDialog
+        isOpen={isDeleting}
+        handleClose={() => setIsDeleting(false)}
+        handleSubmit={async () => {
+          try {
+            await chatService.deleteMessage(workspaceSlug, message);
+            onDeleted();
+          } catch (error) {
+            chatFailed(error);
+          }
+          setIsDeleting(false);
+        }}
+        isSubmitting={false}
+        primaryButtonText={{ default: "Delete message" }}
+        title="Delete message"
+        content="The message will be deleted for everyone."
+      />
+      <div className="w-8 shrink-0">
+        {isFollowUp ? (
+          <span className="hidden pt-1 text-center text-[10px] text-tertiary group-hover/message:block">
+            {time.replace(/ ?[AP]M/i, "")}
+          </span>
+        ) : (
+          <Avatar
+            size="lg"
+            alt=""
+            fallback={name[0]?.toUpperCase()}
+            src={author ? getFileURL(author.avatar_url ?? "") : undefined}
+          />
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        {!isFollowUp && (
+          <p className="flex items-baseline gap-2">
+            <span className="truncate text-body-sm-semibold text-primary">{name}</span>
+            <time dateTime={message.created_at} className="shrink-0 text-caption-md-regular text-tertiary">
+              {time}
+            </time>
+          </p>
+        )}
+        {message.is_deleted && <p className="text-body-xs-regular text-tertiary italic">This message was deleted.</p>}
+        {isEditing && (
+          <div className="py-1">
+            <Composer
+              id={`edit-${message.id}`}
+              workspaceSlug={workspaceSlug}
+              placeholder="Edit your message"
+              initialValue={message.html}
+              submitLabel="Save"
+              hasFocus
+              onSubmit={async (html) => {
+                onChange(await chatService.updateMessage(workspaceSlug, message, html));
+                setIsEditing(false);
+              }}
+            />
+            <button
+              type="button"
+              className="mt-1 text-caption-md-medium text-secondary"
+              onClick={() => setIsEditing(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+        {!message.is_deleted && !isEditing && (
+          <LiteTextEditor
+            // The editor only reads its text once
+            key={message.edited_at}
+            editable={false}
+            id={message.id}
+            initialValue={message.html}
+            workspaceId={getWorkspaceBySlug(workspaceSlug)?.id ?? ""}
+            workspaceSlug={workspaceSlug}
+            containerClassName="p-0!"
+            parentClassName="border-none"
+            displayConfig={{ fontSize: "small-font" }}
+          />
+        )}
+        {message.edited_at && !message.is_deleted && !isEditing && (
+          <span className="text-caption-md-regular text-tertiary">(edited)</span>
+        )}
+        {message.reactions.length > 0 && (
+          <div className="py-1">
+            <EmojiReactionGroup
+              disabled={!canWrite}
+              reactions={message.reactions.map(({ emoji, user_ids }) => ({
+                emoji: stringToEmoji(emoji),
+                count: user_ids.length,
+                reacted: !!me && user_ids.includes(me.id),
+                users: user_ids.map((id) => getUserDetails(id)?.display_name ?? "Someone who left"),
+              }))}
+              onReactionClick={(emoji) => void react(emojiToId(emoji))}
+              showAddButton={false}
+            />
+          </div>
+        )}
+        {onReply && message.reply_count > 0 && (
+          <button
+            type="button"
+            onClick={onReply}
+            className="my-0.5 flex items-center gap-2 rounded-sm text-body-xs-medium text-accent-primary hover:underline"
+          >
+            <ReplyOutline className="size-3.5" />
+            {message.reply_count} {message.reply_count === 1 ? "reply" : "replies"}
+            <span className="text-caption-md-regular text-tertiary">
+              {message.last_reply_at && calculateTimeAgo(message.last_reply_at)}
+            </span>
+          </button>
+        )}
+      </div>
+      {!message.is_deleted && !isEditing && (
+        <div className="invisible absolute -top-3 right-4 z-[1] flex items-center rounded-md border border-subtle bg-surface-1 p-0.5 shadow-raised-100 group-focus-within/message:visible group-hover/message:visible has-[[aria-expanded=true]]:visible">
+          {canWrite && (
+            <EmojiReactionPicker
+              isOpen={isPicking}
+              handleToggle={setIsPicking}
+              onChange={(emoji) => void react(emoji)}
+              render={<EmojiReactionButton />}
+              placement="bottom-end"
+            />
+          )}
+          {onReply && (
+            <IconButton
+              variant="ghost"
+              size="sm"
+              icon={<Icon icon={ReplyOutline} />}
+              aria-label="Reply"
+              onClick={onReply}
+            />
+          )}
+          {onCreateTask && (
+            <IconButton
+              variant="ghost"
+              size="sm"
+              icon={<Icon icon={AddWorkItemOutline} />}
+              aria-label="Create a task from this message"
+              onClick={() => onCreateTask(message)}
+            />
+          )}
+          <Menu>
+            <MenuTrigger
+              render={
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  icon={<Icon icon={MoreHorizontalOutline} />}
+                  aria-label="More options"
+                />
+              }
+            />
+            <MenuContent side="bottom" align="end">
+              {isMine && canWrite && (
+                <MenuItem icon={<Icon icon={EditOutline} />} label="Edit" onClick={() => setIsEditing(true)} />
+              )}
+              <MenuItem
+                icon={<Icon icon={LinkOutline} />}
+                label="Copy link"
+                onClick={() => {
+                  void copyUrlToClipboard(
+                    chatUrl(workspaceSlug, message.channel_id, message.parent_id ?? message.id)
+                  ).then(() => setToast({ type: "success", title: "Link copied" }));
+                }}
+              />
+              {(isMine || canDeleteAll) && (
+                <>
+                  <MenuSeparator />
+                  <MenuItem icon={<Icon icon={DeleteOutline} />} label="Delete" onClick={() => setIsDeleting(true)} />
+                </>
+              )}
+            </MenuContent>
+          </Menu>
+        </div>
+      )}
+    </article>
+  );
+});

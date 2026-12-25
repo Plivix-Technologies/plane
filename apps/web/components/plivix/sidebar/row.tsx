@@ -18,6 +18,10 @@ type Props = {
   isActive?: boolean;
   isDropTarget?: boolean;
   count?: number;
+  /** A number that asks for attention */
+  badge?: number;
+  isUnread?: boolean;
+  isFaded?: boolean;
   /** Buttons that show on hover, in place of the count */
   actions?: ReactNode;
   isOpen?: boolean;
@@ -37,6 +41,9 @@ export function SidebarRow(props: Props) {
     isActive,
     isDropTarget,
     count,
+    badge,
+    isUnread,
+    isFaded,
     actions,
     isOpen,
     onToggle,
@@ -57,6 +64,8 @@ export function SidebarRow(props: Props) {
       className={cn(
         "group/row relative flex h-11 items-center rounded-md pr-1 text-secondary hover:bg-layer-transparent-hover md:h-7",
         isActive && "bg-accent-subtle text-accent-primary hover:bg-accent-subtle",
+        isUnread && !isActive && "text-primary",
+        isFaded && !isActive && "text-tertiary",
         isDropTarget && "ring-1 ring-accent-strong ring-inset"
       )}
       style={{ paddingLeft: 6 + level * 16 }}
@@ -82,8 +91,13 @@ export function SidebarRow(props: Props) {
         aria-current={isActive ? "page" : undefined}
         className="flex h-full min-w-0 flex-1 items-center rounded-sm pl-3 text-body-sm-medium outline-none focus-visible:ring-2 focus-visible:ring-accent-strong md:pl-2"
       >
-        <span className="truncate">{label}</span>
+        <span className={cn("truncate", isUnread && "font-bold")}>{label}</span>
       </Link>
+      {!!badge && (
+        <span className="mr-1 min-w-4 shrink-0 rounded-full bg-danger-primary px-1 text-center text-[10px] leading-4 font-semibold text-white">
+          {badge > 99 ? "99+" : badge}
+        </span>
+      )}
       {!!count && (
         <span
           className={cn("shrink-0 px-1.5 text-caption-sm-medium text-tertiary", actions && "md:group-hover/row:hidden")}
