@@ -28,7 +28,7 @@ import { cn, renderFormattedDate, getFileURL } from "@plane/utils";
 import { CoverImage } from "@/components/common/cover-image";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
-import { useCommandPalette } from "@/hooks/store/use-command-palette";
+import { useAppRouter } from "@/hooks/use-app-router";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
@@ -45,12 +45,12 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
   // refs
   const ref = useRef<HTMLDivElement>(null);
   // router
-  const { userId } = useParams();
+  const { userId, workspaceSlug } = useParams();
   // store hooks
   const { data: currentUser } = useUser();
   const { profileSidebarCollapsed, toggleProfileSidebar } = useAppTheme();
   const { getProjectById } = useProject();
-  const { toggleProfileSettingsModal } = useCommandPalette();
+  const router = useAppRouter();
   const { isMobile } = usePlatformOS();
   const { t } = useTranslation();
   // derived values
@@ -109,12 +109,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                     size="sm"
                     icon={<Icon icon={EditOutline} />}
                     aria-label={t("common.edit")}
-                    onClick={() =>
-                      toggleProfileSettingsModal({
-                        activeTab: "general",
-                        isOpen: true,
-                      })
-                    }
+                    onClick={() => router.push(`/${workspaceSlug}/settings/my/general/`)}
                   />
                 </div>
               )}

@@ -24,7 +24,7 @@ import { SettingsSidebarItem } from "../../sidebar/item";
 import { SettingsSidebarSectionHeading } from "../../sidebar/section-heading";
 import { ProfileSettingsSidebarWorkspaceOptions } from "./workspace-options";
 
-const ICONS: Record<TProfileSettingsTabs, IconGlyph | React.FC<ISvgIcons>> = {
+export const PROFILE_SETTINGS_ICONS: Record<TProfileSettingsTabs, IconGlyph | React.FC<ISvgIcons>> = {
   general: UserOutline,
   security: LockOutline,
   preferences: SettingsOutline,
@@ -65,7 +65,7 @@ export const ProfileSettingsSidebarItemCategories = observer(function ProfileSet
                   as="button"
                   onClick={() => updateActiveTab(item.key)}
                   isActive={activeTab === item.key}
-                  icon={ICONS[item.key]}
+                  icon={PROFILE_SETTINGS_ICONS[item.key]}
                   label={t(item.i18n_label)}
                 />
               ))}

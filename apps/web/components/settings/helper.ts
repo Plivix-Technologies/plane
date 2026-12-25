@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { GROUPED_WORKSPACE_SETTINGS, PROJECT_SETTINGS_FLAT_MAP } from "@plane/constants";
+import { GROUPED_WORKSPACE_SETTINGS, PROFILE_SETTINGS, PROJECT_SETTINGS_FLAT_MAP } from "@plane/constants";
 
 const hrefToLabelMap = (options: Record<string, Array<{ href: string; i18n_label: string; [key: string]: any }>>) =>
   Object.values(options)
@@ -31,13 +31,15 @@ export const pathnameToAccessKey = (pathname: string) => {
   const pathArray = pathname.replace(/^\/|\/$/g, "").split("/"); // Regex removes leading and trailing slashes
   const workspaceSlug = pathArray[0];
   const accessKey = pathArray.slice(1, 3).join("/");
-  return { workspaceSlug, accessKey: `/${accessKey}` || "" };
+  return { workspaceSlug, accessKey: `/${accessKey}` };
 };
 
 export const getWorkspaceActivePath = (pathname: string) => {
   const parts = pathname.split("/").filter(Boolean);
   const settingsIndex = parts.indexOf("settings");
   if (settingsIndex === -1) return null;
+  if (parts[settingsIndex + 1] === "my")
+    return Object.values(PROFILE_SETTINGS).find(({ key }) => key === parts[settingsIndex + 2])?.i18n_label;
   const subPath = "/" + parts.slice(settingsIndex, settingsIndex + 2).join("/");
   return workspaceHrefToLabelMap[subPath];
 };

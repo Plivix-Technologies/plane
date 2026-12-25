@@ -6,6 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "react-router";
 import { LogOutOutline, PreferencesOutline, SettingsOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -15,6 +16,7 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { IconButton } from "@makeplane/propel/elements/icon-button";
 import { GOD_MODE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import type { TProfileSettingsTabs } from "@plane/types";
 import { setToast } from "@plane/blocks/toast";
 import { getFileURL } from "@plane/utils";
 // components
@@ -22,7 +24,7 @@ import { CoverImage } from "@/components/common/cover-image";
 import { ensureTrailingSlash } from "@/app/compat/next/helper";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
-import { useCommandPalette } from "@/hooks/store/use-command-palette";
+import { useAppRouter } from "@/hooks/use-app-router";
 import { useUser } from "@/hooks/store/user";
 
 export const UserMenuRoot = observer(function UserMenuRoot() {
@@ -32,7 +34,9 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
   const { toggleAnySidebarDropdown } = useAppTheme();
   const { data: currentUser } = useUser();
   const { signOut } = useUser();
-  const { toggleProfileSettingsModal } = useCommandPalette();
+  const router = useAppRouter();
+  const { workspaceSlug } = useParams();
+  const openSettings = (tab: TProfileSettingsTabs) => router.push(`/${workspaceSlug}/settings/my/${tab}/`);
   // derived values
   const isUserInstanceAdmin = false;
   // translation
@@ -103,22 +107,12 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
               <MenuItem
                 icon={<Icon icon={SettingsOutline} />}
                 label={t("settings")}
-                onClick={() =>
-                  toggleProfileSettingsModal({
-                    activeTab: "general",
-                    isOpen: true,
-                  })
-                }
+                onClick={() => openSettings("general")}
               />
               <MenuItem
                 icon={<Icon icon={PreferencesOutline} />}
                 label={t("preferences")}
-                onClick={() =>
-                  toggleProfileSettingsModal({
-                    activeTab: "preferences",
-                    isOpen: true,
-                  })
-                }
+                onClick={() => openSettings("preferences")}
               />
               {isUserInstanceAdmin && (
                 <MenuItem
