@@ -44,6 +44,9 @@ What Plivix added sits in its own files, so a newer Plane touches as little of i
   Nobody but its members sees a private channel or a conversation, workspace admins included.
 - Goals: `goals.py`, `components/plivix/goals`. A goal is as far as the average of its targets. A target of the type "Tasks"
   counts the done tasks of its lists each time it is shown. Only its owners and who made it see a private goal.
+- Whiteboards: `whiteboards.py`, `components/plivix/whiteboards`. They are drawn with Excalidraw (MIT licence). An open board
+  sends only what changed and asks for changes every 2.5 seconds, so that several people can draw at once. Its fonts come
+  with the app (`excalidraw-fonts-plugin.ts`). "Create task" makes a task of a shape and links the shape to it.
 - Reports, tab "Dashboard": `components/plivix/reports`. It counts the tasks that the person can open.
 - Notifications on phones: `web_push.py`. Its key comes from `SECRET_KEY`: with a new `SECRET_KEY`, people turn
   notifications on again.

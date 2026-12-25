@@ -22,6 +22,7 @@ from .task_views import (
     TaskExtrasEndpoint,
 )
 from .views import FolderEndpoint, HierarchyEndpoint, ListFolderEndpoint, PushDeviceEndpoint, TeamEndpoint
+from .whiteboards import SceneEndpoint, WhiteboardEndpoint
 
 PROJECT = "workspaces/<str:slug>/projects/<uuid:project_id>"
 TASK = f"{PROJECT}/issues/<uuid:issue_id>"
@@ -29,6 +30,7 @@ CHECKLIST = f"{TASK}/checklists/<uuid:checklist_id>/items"
 CHAT = "workspaces/<str:slug>/chat"
 CHANNEL = f"{CHAT}/channels/<uuid:channel_id>/messages"
 GOALS = "workspaces/<str:slug>/goals"
+BOARDS = "workspaces/<str:slug>/whiteboards"
 
 urlpatterns = [
     path("users/me/push-devices/", PushDeviceEndpoint.as_view(), name="plivix-push-devices"),
@@ -102,4 +104,11 @@ urlpatterns = [
         TargetEndpoint.as_view(http_method_names=["patch", "delete"]),
         name="plivix-target",
     ),
+    path(f"{BOARDS}/", WhiteboardEndpoint.as_view(http_method_names=["get", "post"]), name="plivix-whiteboards"),
+    path(
+        f"{BOARDS}/<uuid:pk>/",
+        WhiteboardEndpoint.as_view(http_method_names=["patch", "delete"]),
+        name="plivix-whiteboard",
+    ),
+    path(f"{BOARDS}/<uuid:pk>/scene/", SceneEndpoint.as_view(), name="plivix-whiteboard-scene"),
 ]

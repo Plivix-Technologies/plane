@@ -11,6 +11,7 @@ import {
   MembersOutline,
   PagesOutline,
   TimeTrackingOutline,
+  PresentationOutline,
 } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import type { AppSidebarItemData } from "@/components/sidebar/sidebar-item";
@@ -32,6 +33,7 @@ export const useRailItems = (): (AppSidebarItemData & { shouldRender: boolean })
     { label: "Planner", path: "/planner", Icon: CalendarOutline, shouldRender: isMember },
     { label: "Teams", path: "/teams", Icon: MembersOutline, shouldRender: isMember },
     { label: "Docs", path: "/docs", Icon: PagesOutline, shouldRender: true },
+    { label: "Whiteboards", path: "/whiteboards", Icon: PresentationOutline, shouldRender: isMember },
     { label: "Goals", path: "/goals", Icon: FlagOutline, shouldRender: isMember },
     { label: "Reports", path: "/analytics", Icon: AnalyticsOutline, shouldRender: isMember },
   ];

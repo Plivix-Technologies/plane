@@ -106,6 +106,11 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/chat/:channelId", "./(all)/[workspaceSlug]/(projects)/chat/[channelId]/page.tsx"),
         route(":workspaceSlug/goals", "./(all)/[workspaceSlug]/(projects)/goals/page.tsx"),
         route(":workspaceSlug/goals/:goalId", "./(all)/[workspaceSlug]/(projects)/goals/[goalId]/page.tsx"),
+        route(":workspaceSlug/whiteboards", "./(all)/[workspaceSlug]/(projects)/whiteboards/page.tsx"),
+        route(
+          ":workspaceSlug/whiteboards/:boardId",
+          "./(all)/[workspaceSlug]/(projects)/whiteboards/[boardId]/page.tsx"
+        ),
         route(":workspaceSlug/planner", "./(all)/[workspaceSlug]/(projects)/planner/page.tsx"),
         route(":workspaceSlug/my-work", "./(all)/[workspaceSlug]/(projects)/my-work/page.tsx"),
         route(":workspaceSlug/more", "./(all)/[workspaceSlug]/(projects)/more/page.tsx"),

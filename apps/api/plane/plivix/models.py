@@ -280,3 +280,22 @@ class Target(PlivixModel):
     class Meta:
         db_table = "plivix_targets"
         ordering = ("sort_order", "created_at")
+
+
+class Whiteboard(PlivixModel):
+    """A board to draw on together."""
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="plivix_whiteboards")
+    name = models.CharField(max_length=255)
+    # Only who made it sees a private board
+    is_private = models.BooleanField(default=False)
+    # Goes up with each change to the drawing
+    revision = models.PositiveIntegerField(default=0)
+    # For each element of the drawing, by its id: {"revision": when it last changed, "element": what the app draws}
+    elements = models.JSONField(default=dict)
+    # The uploaded picture of each file id in the drawing
+    files = models.JSONField(default=dict)
+
+    class Meta:
+        db_table = "plivix_whiteboards"
+        ordering = ("-updated_at",)
