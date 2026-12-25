@@ -117,6 +117,8 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
     // work item filters
     if (richFilters) issueFiltersParams.filters = JSON.stringify(richFilters);
 
+    if (displayFilters?.plivix_field) issueFiltersParams.plivix_field = displayFilters.plivix_field;
+
     if (displayFilters?.layout) issueFiltersParams.layout = displayFilters?.layout;
 
     if (ENABLE_ISSUE_DEPENDENCIES && displayFilters?.layout === EIssueLayoutTypes.GANTT)
@@ -265,7 +267,7 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
    * @returns
    */
   getShouldReFetchIssues = (displayFilters: IIssueDisplayFilterOptions) => {
-    const NON_SERVER_DISPLAY_FILTERS = ["order_by", "sub_issue", "type"];
+    const NON_SERVER_DISPLAY_FILTERS = ["order_by", "sub_issue", "type", "plivix_field"];
     const displayFilterKeys = Object.keys(displayFilters);
 
     return NON_SERVER_DISPLAY_FILTERS.some((serverDisplayfilter: string) =>

@@ -232,6 +232,28 @@ class TestFields:
         assert response.status_code == 200, response.data
         assert not FieldValue.objects.exists()
 
+    def test_filter_tasks_by_a_field(self, space, task):
+        _, client = _member(space)
+        other = Issue.objects.create(name="Other", project=space, workspace=space.workspace)
+        options = [{"id": "a", "name": "Acme", "color": "#2c2163"}, {"id": "b", "name": "Bolt", "color": "#ff0000"}]
+        client_field = self._field(client, space, name="Client", type="dropdown", options=options)
+        paid = self._field(client, space, name="Paid", type="checkbox")
+        client.put(_url(space, task, f"fields/{client_field}/"), {"value": "a"}, format="json")
+        client.put(_url(space, task, f"fields/{paid}/"), {"value": True}, format="json")
+        client.put(_url(space, other, f"fields/{paid}/"), {"value": False}, format="json")
+
+        def shown(value):
+            response = client.get(_url(space, rest="issues/"), {"plivix_field": value})
+            assert response.status_code == 200
+            return {row["name"] for row in response.data["results"]}
+
+        both = {task.name, other.name}
+        assert shown(f"{client_field}:a") == shown(f"{client_field}:*") == shown(f"{paid}:*") == {task.name}
+        assert shown(f"{client_field}:b") == set()
+        assert shown(f"{client_field}:-") == shown(f"{paid}:-") == {other.name}
+        # A field that is gone, or a value that makes no sense, hides nothing
+        assert shown("7f10972e-632f-45ed-8f71-0e71e35a92bc:a") == shown("nonsense") == both
+
     def test_only_an_admin_deletes_a_field_and_its_type_stays(self, space):
         _, client = _member(space)
         _, admin = _member(space, role=20)

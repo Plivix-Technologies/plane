@@ -86,7 +86,8 @@ export type TIssueParams =
   | "issue_type"
   | "layout"
   | "expand"
-  | "filters";
+  | "filters"
+  | "plivix_field";
 
 export type TCalendarLayouts = "month" | "week";
 
@@ -157,6 +158,8 @@ export interface IIssueDisplayFilterOptions {
   order_by?: TIssueOrderByOptions;
   show_empty_groups?: boolean;
   sub_issue?: boolean;
+  /** One of the space's own fields: `<field id>:<value>`, with `*` for any value and `-` for none */
+  plivix_field?: string | null;
 }
 export interface IIssueDisplayProperties {
   assignee?: boolean;

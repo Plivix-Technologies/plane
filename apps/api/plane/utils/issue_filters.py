@@ -8,6 +8,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from plane.plivix.field_filter import filter_plivix_field
+
 # The date from pattern
 pattern = re.compile(r"\d+_(weeks|months)$")
 
@@ -454,6 +456,7 @@ def issue_filters(query_params, method, prefix=""):
         "sub_issue": filter_sub_issue_toggle,
         "subscriber": filter_subscribed_issues,
         "start_target_date": filter_start_target_date_issues,
+        "plivix_field": filter_plivix_field,
     }
 
     for key, value in ISSUE_FILTER.items():

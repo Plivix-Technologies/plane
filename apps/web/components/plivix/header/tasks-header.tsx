@@ -63,6 +63,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { RepeatWatcher } from "../list/repeat-watcher";
+import { FieldFilter } from "./field-filter";
 import { ToolbarChip } from "./toolbar-chip";
 import { ViewTabs } from "./view-tabs";
 
@@ -398,6 +399,14 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
               aria-pressed={!!displayFilters?.sub_issue}
               isOn={!!displayFilters?.sub_issue}
               onClick={() => setDisplayFilters({ sub_issue: !displayFilters?.sub_issue })}
+            />
+          )}
+          {!view?.is_locked && (
+            <FieldFilter
+              workspaceSlug={workspaceSlug}
+              projectId={projectId}
+              value={displayFilters?.plivix_field}
+              onChange={(value) => setDisplayFilters({ plivix_field: value })}
             />
           )}
           {!view?.is_locked && (
