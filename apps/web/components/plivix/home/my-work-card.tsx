@@ -1,0 +1,112 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+import { useState } from "react";
+import { startOfDay } from "date-fns";
+import { orderBy } from "lodash-es";
+import { observer } from "mobx-react";
+import { PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
+import { ChevronRightOutline } from "@makeplane/propel/icons";
+import type { TIssue } from "@plane/types";
+import { cn, getDate, renderFriendlyDate } from "@plane/utils";
+import { useProjectState } from "@/hooks/store/use-project-state";
+import { HomeCard, HomeCardEmpty, HomeRow } from "./card";
+
+type Props = {
+  tasks: TIssue[] | undefined;
+  isDone: (task: TIssue) => boolean;
+  openTask: (projectId: string | null, issueId: string) => void;
+};
+
+const TABS = ["To do", "Done"] as const;
+
+export const TaskRow = observer(function TaskRow({ task, openTask }: { task: TIssue } & Pick<Props, "openTask">) {
+  const { getStateById } = useProjectState();
+  const status = getStateById(task.state_id);
+  const due = getDate(task.target_date);
+  const isOverdue =
+    !!due && due < startOfDay(new Date()) && !["completed", "cancelled"].includes(status?.group ?? "backlog");
+  return (
+    <HomeRow
+      icon={<StateGroupIcon stateGroup={status?.group ?? "backlog"} color={status?.color} size="md" />}
+      name={task.name}
+      onClick={() => openTask(task.project_id, task.id)}
+    >
+      {task.priority && task.priority !== "none" && <PriorityIcon priority={task.priority} />}
+      {due && (
+        <span className={cn("text-caption-md-regular text-secondary", isOverdue && "text-danger-primary")}>
+          {renderFriendlyDate(due)}
+        </span>
+      )}
+    </HomeRow>
+  );
+});
+
+/** The person's tasks by when they are due. */
+export const MyWorkCard = observer(function MyWorkCard({ tasks, isDone, openTask }: Props) {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("To do");
+  const [closed, setClosed] = useState<string[]>([]);
+
+  const today = startOfDay(new Date()).getTime();
+  const due = (task: TIssue) => {
+    const date = getDate(task.target_date);
+    return date ? startOfDay(date).getTime() : null;
+  };
+  const byDate = (items: TIssue[]) => orderBy(items, [(task) => due(task) ?? 0], ["asc"]);
+  const open = byDate((tasks ?? []).filter((task) => !isDone(task)));
+  const done = orderBy((tasks ?? []).filter(isDone), ["completed_at"], ["desc"]);
+  const groups = [
+    { title: "Today", items: open.filter((task) => due(task) === today) },
+    { title: "Overdue", items: open.filter((task) => (due(task) ?? today) < today) },
+    { title: "Next", items: open.filter((task) => (due(task) ?? today) > today) },
+    { title: "Unscheduled", items: open.filter((task) => due(task) === null) },
+  ];
+
+  return (
+    <HomeCard
+      title="My Work"
+      actions={
+        <div className="flex gap-1" role="group" aria-label="My Work">
+          {TABS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={tab === name}
+              onClick={() => setTab(name)}
+              className={cn(
+                "rounded-md px-2 py-1 text-caption-md-medium text-tertiary hover:bg-layer-transparent-hover",
+                tab === name && "bg-accent-subtle text-accent-primary"
+              )}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      }
+    >
+      {tasks && tab === "Done" && !done.length && <HomeCardEmpty>The tasks you finish will show here.</HomeCardEmpty>}
+      {tab === "Done" && done.slice(0, 50).map((task) => <TaskRow key={task.id} task={task} openTask={openTask} />)}
+      {tasks &&
+        tab === "To do" &&
+        groups.map(({ title, items }) => {
+          const isOpen = !closed.includes(title);
+          return (
+            <div key={title}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setClosed(isOpen ? [...closed, title] : closed.filter((name) => name !== title))}
+                className="flex h-8 w-full items-center gap-1.5 rounded-md px-2 text-caption-md-semibold text-secondary hover:bg-layer-transparent-hover"
+              >
+                <ChevronRightOutline className={cn("size-3.5 transition-transform", isOpen && "rotate-90")} />
+                {title}
+                <span className="font-normal text-tertiary">{items.length}</span>
+              </button>
+              {isOpen && items.map((task) => <TaskRow key={task.id} task={task} openTask={openTask} />)}
+            </div>
+          );
+        })}
+    </HomeCard>
+  );
+});

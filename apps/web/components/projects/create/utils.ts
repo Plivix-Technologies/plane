@@ -19,6 +19,9 @@ export const getProjectFormValues = (): Partial<IProject> => ({
   },
   identifier: "",
   name: "",
+  // Every space has lists, and views in its bar of tabs
+  module_view: true,
+  issue_views_view: true,
   network: 2,
   project_lead: null,
 });

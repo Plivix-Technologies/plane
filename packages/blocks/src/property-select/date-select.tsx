@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { Calendar } from "@makeplane/propel/components/calendar";
+import { renderFriendlyDate } from "@plane/utils";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
 import { buildDisabledMatchers, DEFAULT_DATE_FORMAT_TOKEN } from "./date-select.utils";
@@ -52,7 +53,7 @@ export function DateSelect(props: DateSelectProps) {
       {...props}
       isOpen={isOpen}
       onOpenChange={handleOpenChange}
-      label={formatted || placeholder}
+      label={renderFriendlyDate(value) || placeholder}
       isEmpty={!value}
       tooltipContent={props.tooltipContent ?? formatted}
       canClear={clearable && value !== null}

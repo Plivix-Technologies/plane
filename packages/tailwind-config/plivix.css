@@ -42,6 +42,11 @@
     --brand-1100: oklch(0.27 0.095 285.3);
     --brand-1200: oklch(0.22 0.075 285.3);
     --brand-default: #2c2163;
+
+    /* Priority flags: red, yellow, blue, gray */
+    --priority-high: oklch(0.76 0.16 75);
+    --priority-medium: oklch(0.6 0.19 262);
+    --priority-low: oklch(0.66 0.015 255);
   }
 
   :root:where([data-theme="dark"]:not([data-custom-theme="true"])) {
@@ -73,6 +78,11 @@
     --brand-1100: oklch(0.955 0.024 293);
     --brand-1200: oklch(0.98 0.01 293);
     --brand-default: #8b7fe8;
+
+    /* Priority flags: red, yellow, blue, gray */
+    --priority-high: oklch(0.8 0.15 80);
+    --priority-medium: oklch(0.68 0.16 260);
+    --priority-low: oklch(0.65 0.015 255);
 
     /* Lighter violet for text on a dark page */
     --txt-accent-primary: var(--brand-800);

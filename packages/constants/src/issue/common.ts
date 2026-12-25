@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+// oxlint-disable typescript-eslint/no-duplicate-enum-values -- as in Plane's own code
+
 import type {
   TIssueGroupByOptions,
   TIssueOrderByOptions,
@@ -114,7 +116,7 @@ export const ISSUE_GROUP_BY_OPTIONS: {
   key: TIssueGroupByOptions;
   titleTranslationKey: string;
 }[] = [
-  { key: "state", titleTranslationKey: "common.states" },
+  { key: "state", titleTranslationKey: "common.state" },
   { key: "state_detail.group", titleTranslationKey: "common.state_groups" },
   { key: "priority", titleTranslationKey: "common.priority" },
   { key: "team_project", titleTranslationKey: "common.team_project" }, // required this on team issues

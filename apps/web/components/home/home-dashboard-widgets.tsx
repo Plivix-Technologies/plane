@@ -15,7 +15,7 @@ import { useHome } from "@/hooks/store/use-home";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { StickiesWidget } from "../stickies/widget";
-import { HomeLoader, NoProjectsEmptyState, RecentActivityWidget } from "./widgets";
+import { HomeLoader, NoProjectsEmptyState } from "./widgets";
 import { DashboardQuickLinks } from "./widgets/links";
 import { ManageWidgetsModal } from "./widgets/manage";
 
@@ -32,7 +32,8 @@ export const HOME_WIDGETS_LIST: {
     title: "home.quick_links.title_plural",
   },
   recents: {
-    component: RecentActivityWidget,
+    // The cards at the top of the page show the recents
+    component: null,
     fullWidth: false,
     title: "home.recents.title",
   },

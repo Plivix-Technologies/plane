@@ -23,7 +23,7 @@ export const ListLoaderItemRow = forwardRef(function ListLoaderItemRow(
   return (
     <Row
       ref={ref}
-      className={cn("flex h-11 items-center justify-between overflow-hidden py-3", {
+      className={cn("flex h-9 items-center justify-between overflow-hidden", {
         "bg-surface-1": renderForPlaceHolder,
         "border-t border-subtle": !renderForPlaceHolder,
       })}
@@ -94,8 +94,8 @@ function ListSection({ itemCount }: { itemCount: number }) {
 export function ListLayoutLoader() {
   return (
     <div className="flex flex-shrink-0 flex-col">
-      {[6, 5, 2].map((itemCount, index) => (
-        <ListSection key={index} itemCount={itemCount} />
+      {[6, 5, 2].map((itemCount) => (
+        <ListSection key={itemCount} itemCount={itemCount} />
       ))}
     </div>
   );

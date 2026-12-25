@@ -40,7 +40,7 @@ import type { TIssue, IIssueDisplayProperties, TIssuePriorities } from "@plane/t
 import {
   cn,
   getDate,
-  renderFormattedDate,
+  renderFriendlyDate,
   renderFormattedPayloadDate,
   generateWorkItemLink,
   getIssueDueDateClassName,
@@ -363,7 +363,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         label: t("project_cycles.date_range"),
         preview: (
           <span className={dueDateClassName}>
-            {`${renderFormattedDate(issue.start_date) ?? ""} – ${renderFormattedDate(issue.target_date) ?? ""}`}
+            {`${renderFriendlyDate(issue.start_date) ?? ""} – ${renderFriendlyDate(issue.target_date) ?? ""}`}
           </span>
         ),
         disabled: isReadOnly,
@@ -397,7 +397,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
       menuRow: {
         icon: <Icon icon={StartDateOutline} />,
         label: t("common.order_by.start_date"),
-        preview: renderFormattedDate(issue.start_date) ?? none,
+        preview: renderFriendlyDate(issue.start_date) ?? none,
         disabled: isReadOnly,
         editor: ({ onEditorClose }) => renderStartDate(getDatePropertyEditorProps(onEditorClose)),
       },
@@ -436,7 +436,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         icon: <Icon icon={DueDateOutline} />,
         label: t("common.order_by.due_date"),
         preview: issue.target_date ? (
-          <span className={dueDateClassName}>{renderFormattedDate(issue.target_date)}</span>
+          <span className={dueDateClassName}>{renderFriendlyDate(issue.target_date)}</span>
         ) : (
           none
         ),

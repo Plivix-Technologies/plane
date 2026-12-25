@@ -81,7 +81,7 @@ export const IssueSubscription = observer(function IssueSubscription(props: TIss
   return (
     <Button
       type="button"
-      variant="secondary"
+      variant="ghost"
       size="md"
       stretch="auto"
       label={

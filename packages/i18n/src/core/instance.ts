@@ -12,6 +12,7 @@ import ICU from "i18next-icu";
 import resourcesToBackend from "i18next-resources-to-backend";
 import { SUPPORTED_LANGUAGES, FALLBACK_LANGUAGE, LANGUAGE_STORAGE_KEY } from "../constants/language";
 import { NAMESPACES, DEFAULT_NAMESPACE } from "../constants/namespaces";
+import { withPlivixWordsInTranslation } from "./plivix-words";
 
 import type { i18n as I18nInstance } from "i18next";
 
@@ -20,13 +21,14 @@ export const i18nInstance: I18nInstance = i18n.createInstance();
 /** Shows our name instead of "Plane" in every language, without editing the translation files.
  * Names of Plane's own paid products stay as they are. */
 const PLANE_NAME = /\bPlane\b(?! (?:AI|Pro|Business|Enterprise|One|Query|Runner)\b)/g;
-const withBrandName = (texts: unknown): unknown => {
-  if (typeof texts === "string") return texts.replace(PLANE_NAME, "Plivix Tasks");
-  if (Array.isArray(texts)) return texts.map(withBrandName);
+const mapTexts = (texts: unknown, change: (text: string) => string): unknown => {
+  if (typeof texts === "string") return change(texts);
+  if (Array.isArray(texts)) return texts.map((text) => mapTexts(text, change));
   if (texts && typeof texts === "object")
-    return Object.fromEntries(Object.entries(texts).map(([key, value]) => [key, withBrandName(value)]));
+    return Object.fromEntries(Object.entries(texts).map(([key, value]) => [key, mapTexts(value, change)]));
   return texts;
 };
+const withBrandName = (text: string) => text.replace(PLANE_NAME, "Plivix Tasks");
 
 i18nInstance
   .use(ICU)
@@ -34,7 +36,8 @@ i18nInstance
   .use(
     resourcesToBackend(async (language: string, namespace: string) => {
       const file = await import(`../locales/${language}/${namespace}.json`);
-      return withBrandName(file.default);
+      const texts = mapTexts(file.default, withBrandName);
+      return language === "en" ? mapTexts(texts, withPlivixWordsInTranslation) : texts;
     })
   );
 

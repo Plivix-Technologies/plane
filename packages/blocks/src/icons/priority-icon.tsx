@@ -6,7 +6,7 @@
 
 import * as React from "react";
 import { cn } from "@plane/utils";
-import { PriorityUrgent, PriorityNone, PriorityHigh, PriorityLow, PriorityMedium } from "@makeplane/propel/icons";
+import { FlagFilled, FlagOutline } from "@makeplane/propel/icons";
 
 export type IssuePriority = "urgent" | "high" | "medium" | "low" | "none";
 
@@ -24,17 +24,8 @@ export type IPriorityIcon = PriorityIconProps;
 export function PriorityIcon(props: PriorityIconProps) {
   const { priority, className = "size-3.5" } = props;
 
-  // get priority icon
-  const icons = {
-    urgent: PriorityUrgent,
-    high: PriorityHigh,
-    medium: PriorityMedium,
-    low: PriorityLow,
-    none: PriorityNone,
-  };
-  const Icon = icons[priority ?? "none"];
-
-  if (!Icon) return null;
+  // A flag for every priority: filled in the color of the priority, or only its outline when there is none
+  const Icon = !priority || priority === "none" ? FlagOutline : FlagFilled;
 
   return (
     <Icon

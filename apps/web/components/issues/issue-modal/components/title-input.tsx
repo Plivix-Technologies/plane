@@ -10,7 +10,6 @@ import type { Control, FormState } from "react-hook-form";
 import { Controller } from "react-hook-form";
 // plane imports
 import { Field } from "@makeplane/propel/components/field";
-import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { ETabIndices } from "@plane/constants";
 // types
 import { useTranslation } from "@plane/i18n";
@@ -63,23 +62,23 @@ export const IssueTitleInput = observer(function IssueTitleInput(props: TIssueTi
         }}
         render={({ field: { value, onChange, ref } }) => (
           <Field name="name" invalid={Boolean(errors.name)}>
-            <InputGroup size="2xl">
-              <Input
-                size="2xl"
-                id="name"
-                name="name"
-                type="text"
-                value={value}
-                onChange={(e) => {
-                  onChange(e.target.value);
-                  handleFormChange();
-                }}
-                ref={issueTitleRef || ref}
-                placeholder={t("title")}
-                autoFocus
-                tabIndex={getIndex("name")}
-              />
-            </InputGroup>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              value={value}
+              onChange={(e) => {
+                onChange(e.target.value);
+                handleFormChange();
+              }}
+              ref={issueTitleRef || ref}
+              placeholder="Task name"
+              aria-label="Task name"
+              // oxlint-disable-next-line jsx_a11y/no-autofocus -- the person opened this window to type the name
+              autoFocus
+              tabIndex={getIndex("name")}
+              className="w-full bg-transparent text-h5-semibold text-primary outline-none placeholder:text-placeholder"
+            />
           </Field>
         )}
       />

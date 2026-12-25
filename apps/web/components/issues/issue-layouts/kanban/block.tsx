@@ -27,6 +27,7 @@ import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
+import { TaskTags } from "@/components/plivix/list/task-tags";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
 import { useProject } from "@/hooks/store/use-project";
@@ -107,38 +108,39 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   return (
     <>
-      <div className="relative">
-        {issue.project_id && (
-          <IssueIdentifier
-            issueId={issue.id}
-            projectId={issue.project_id}
-            size="xs"
-            variant="tertiary"
-            displayProperties={displayProperties}
-          />
-        )}
-        {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
-        <div
-          className={cn("absolute -top-1 right-0", {
-            "invisible group-focus-within/kanban-block:visible group-hover/kanban-block:visible has-[[data-popup-open]]:visible":
-              !isMobile,
-            "!visible": isMenuActive,
-          })}
-          onClick={handleEventPropagation}
-        >
-          {quickActions({
-            issue,
-            parentRef: cardRef,
-            customActionButton,
-          })}
-        </div>
+      {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
+      <div
+        className={cn("absolute top-2 right-2 z-[1] rounded-sm bg-surface-1", {
+          "invisible group-focus-within/kanban-block:visible group-hover/kanban-block:visible has-[[data-popup-open]]:visible":
+            !isMobile,
+          "!visible": isMenuActive,
+        })}
+        onClick={handleEventPropagation}
+      >
+        {quickActions({
+          issue,
+          parentRef: cardRef,
+          customActionButton,
+        })}
       </div>
 
+      {issue.project_id && displayProperties?.key && (
+        <IssueIdentifier
+          issueId={issue.id}
+          projectId={issue.project_id}
+          size="xs"
+          variant="tertiary"
+          displayProperties={displayProperties}
+        />
+      )}
+
       <Tooltip label={issue.name} layout="stacked" disabled={isMobile}>
-        <div className="w-full text-body-xs-medium break-words text-primary">
+        <div className="w-full text-body-sm-medium break-words text-primary">
           <span>{issue.name}</span>
         </div>
       </Tooltip>
+
+      {displayProperties?.labels && <TaskTags labelIds={issue.label_ids ?? []} />}
 
       <IssueProperties
         className="-mx-1 flex flex-wrap items-center gap-1 whitespace-nowrap text-tertiary"
@@ -146,7 +148,8 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
         // The title of the column is the status
         hideStatus={isGroupedByStatus}
         issue={issue}
-        displayProperties={displayProperties}
+        // The tags have their own line above
+        displayProperties={displayProperties && { ...displayProperties, labels: false }}
         activeLayout="Kanban"
         updateIssue={updateIssue}
         isReadOnly={isReadOnly}
@@ -279,7 +282,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           href={workItemLink}
           ref={cardRef}
           className={cn(
-            "block w-full rounded-lg border border-subtle-1 bg-surface-1 px-3 pt-2.5 pb-2 text-body-xs-regular shadow-raised-100 outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
+            "relative block w-full rounded-lg border border-subtle-1 bg-surface-1 px-3 pt-2.5 pb-2 text-body-xs-regular shadow-raised-100 outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
             { "hover:cursor-pointer": isDragAllowed },
             { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }

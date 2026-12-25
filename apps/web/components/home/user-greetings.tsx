@@ -46,16 +46,13 @@ export function UserGreetingsView(props: IUserGreetingsView) {
   const greeting = parseInt(hour, 10) < 12 ? "morning" : parseInt(hour, 10) < 18 ? "afternoon" : "evening";
 
   return (
-    <div className="my-6 flex flex-col items-center">
-      <h2 className="text-center text-h4-semibold">
+    <div className="mt-6 flex items-baseline justify-between gap-4">
+      <h2 className="text-h4-semibold">
         {t("good")} {t(greeting)}, {user?.first_name} {user?.last_name}
       </h2>
-      <h5 className="flex items-center gap-2 font-medium text-placeholder">
-        <div>{greeting === "morning" ? "🌤️" : greeting === "afternoon" ? "🌥️" : "🌙️"}</div>
-        <div>
-          {weekDay}, {date} {timeString}
-        </div>
-      </h5>
+      <p className="hidden text-body-xs-regular whitespace-nowrap text-tertiary sm:block">
+        {weekDay}, {date} {timeString}
+      </p>
     </div>
   );
 }

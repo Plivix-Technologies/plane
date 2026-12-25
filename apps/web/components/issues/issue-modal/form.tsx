@@ -94,7 +94,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     moveToIssue = false,
     modalTitle = `${data?.id ? t("update") : isDraft ? t("create_a_draft") : t("create_new_issue")}`,
     primaryButtonText = {
-      default: `${data?.id ? t("update") : isDraft ? t("save_to_drafts") : t("save")}`,
+      default: `${data?.id ? t("update") : isDraft ? t("save_to_drafts") : "Create task"}`,
       loading: `${data?.id ? t("updating") : t("saving")}`,
     },
     isProjectSelectionDisabled = false,
