@@ -140,3 +140,39 @@ class FieldValue(models.Model):
     class Meta:
         db_table = "plivix_field_values"
         constraints = [models.UniqueConstraint(fields=["field", "issue"], name="plivix_field_value_unique")]
+
+
+class Automation(PlivixModel):
+    """When something happens to a task of a space, and the task fits, change the task."""
+
+    class Trigger(models.TextChoices):
+        CREATED = "created"
+        STATUS = "status"
+        PRIORITY = "priority"
+        ASSIGNEE_ADDED = "assignee_added"
+        ASSIGNEE_REMOVED = "assignee_removed"
+        TAG_ADDED = "tag_added"
+        TAG_REMOVED = "tag_removed"
+        LIST_ADDED = "list_added"
+        START_DATE = "start_date"
+        DUE_DATE = "due_date"
+        DUE_DATE_ARRIVES = "due_date_arrives"
+        COMMENT = "comment"
+
+    project = models.ForeignKey("db.Project", on_delete=models.CASCADE, related_name="plivix_automations")
+    name = models.CharField(max_length=255)
+    is_active = models.BooleanField(default=True)
+    trigger = models.CharField(max_length=20, choices=Trigger.choices)
+    # What it changed from and to. An empty list is anything.
+    trigger_from = models.JSONField(default=list, blank=True)
+    trigger_to = models.JSONField(default=list, blank=True)
+    # [{"type", "values", "is_not"}], and all of them have to fit
+    conditions = models.JSONField(default=list, blank=True)
+    # [{"type", "value"}], done in this order
+    actions = models.JSONField(default=list)
+    run_count = models.PositiveIntegerField(default=0)
+    last_run_at = models.DateTimeField(null=True)
+
+    class Meta:
+        db_table = "plivix_automations"
+        ordering = ("created_at",)

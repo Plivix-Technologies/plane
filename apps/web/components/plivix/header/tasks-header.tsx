@@ -23,6 +23,7 @@ import {
   SubWorkItemsOutline,
   TableLayoutOutline,
   TimelineLayoutOutline,
+  TriggerOutline,
   ViewsOutline,
 } from "@makeplane/propel/icons";
 import { Button } from "@makeplane/propel/components/button";
@@ -45,6 +46,7 @@ import { WorkItemsModal } from "@/components/analytics/work-items/modal";
 import { CycleQuickActions } from "@/components/cycles/quick-actions";
 import { DisplayFiltersSelection, FiltersDropdown } from "@/components/issues/issue-layouts/filters";
 import { ModuleQuickActions } from "@/components/modules";
+import { AutomationsDialog } from "../automations/automations-dialog";
 import { PhoneBackButton } from "../phone/back-button";
 import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { useHierarchy } from "@/components/plivix/use-hierarchy";
@@ -95,6 +97,7 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
   const parentRef = useRef<HTMLDivElement>(null);
   // states
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
+  const [isAutomationsOpen, setIsAutomationsOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   // store hooks
   const {
@@ -131,6 +134,12 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
   });
   const canEdit = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+    EUserPermissionsLevel.PROJECT,
+    workspaceSlug,
+    projectId
+  );
+  const canAutomate = allowPermissions(
+    [EUserPermissions.ADMIN],
     EUserPermissionsLevel.PROJECT,
     workspaceSlug,
     projectId
@@ -257,6 +266,24 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
             >
               {t("common.live")}
             </a>
+          )}
+          {canAutomate && !viewId && (
+            <>
+              <button
+                type="button"
+                onClick={() => setIsAutomationsOpen(true)}
+                className="flex h-7 items-center gap-1.5 rounded-md px-2 text-body-xs-medium text-secondary hover:bg-layer-transparent-hover"
+              >
+                <TriggerOutline className="size-4" />
+                <span className="max-md:sr-only">Automate</span>
+              </button>
+              <AutomationsDialog
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                isOpen={isAutomationsOpen}
+                onClose={() => setIsAutomationsOpen(false)}
+              />
+            </>
           )}
           {canEdit && !viewId && (
             <IconButton

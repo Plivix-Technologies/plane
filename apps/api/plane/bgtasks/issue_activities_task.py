@@ -33,6 +33,7 @@ from plane.db.models import (
     EstimatePoint,
 )
 from plane.settings.redis import redis_instance
+from plane.plivix.automation import start_automations
 from plane.plivix.models import Repeat
 from plane.plivix.repeat import repeat_task
 from plane.utils.exception_logger import log_exception
@@ -1564,6 +1565,7 @@ def issue_activity(
     notification=False,
     origin=None,
     intake=None,
+    automated=False,
 ):
     try:
         issue_activities = []
@@ -1651,6 +1653,8 @@ def issue_activity(
 
         if type == "issue.activity.updated" and Repeat.objects.filter(issue_id=issue_id).exists():
             repeat_task.delay(str(issue_id), str(actor_id))
+        if not automated:
+            start_automations(type, issue_activities_created, issue_id, project_id)
 
         return
     except Exception as e:

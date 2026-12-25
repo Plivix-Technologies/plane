@@ -151,5 +151,7 @@ def repeat_task(issue_id, actor_id):
                 project_id=str(changed.project_id),
                 epoch=int(timezone.now().timestamp()),
                 notification=True,
+                # An automation that finishes the task would open it again, without end
+                automated=True,
             )
         )

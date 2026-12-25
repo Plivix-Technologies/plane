@@ -56,7 +56,56 @@ export type TSpaceExtras = {
   values: Record<string, Record<string, TFieldValue>>;
   checklists: Record<string, [done: number, total: number]>;
   repeating: string[];
+  /** If the server changes tasks by itself after someone changed them */
+  is_automated: boolean;
 };
+
+export type TAutomationTrigger =
+  | "created"
+  | "status"
+  | "priority"
+  | "assignee_added"
+  | "assignee_removed"
+  | "tag_added"
+  | "tag_removed"
+  | "list_added"
+  | "start_date"
+  | "due_date"
+  | "due_date_arrives"
+  | "comment";
+export type TAutomationCondition = {
+  type: "status" | "priority" | "assignee" | "tag" | "list";
+  values: string[];
+  is_not: boolean;
+};
+export type TAutomationActionType =
+  | "status"
+  | "priority"
+  | "add_assignees"
+  | "remove_assignees"
+  | "add_tags"
+  | "remove_tags"
+  | "add_to_list"
+  | "start_date"
+  | "due_date"
+  | "comment";
+/** The value is one id, some ids, a text, or for a date the days after today (null empties it). */
+export type TAutomationAction = { type: TAutomationActionType; value: string | string[] | number | null };
+/** When something happens to a task of a space, and the task fits, change it */
+export type TAutomation = {
+  id: string;
+  name: string;
+  is_active: boolean;
+  trigger: TAutomationTrigger;
+  trigger_from: string[];
+  trigger_to: string[];
+  conditions: TAutomationCondition[];
+  actions: TAutomationAction[];
+  run_count: number;
+  last_run_at: string | null;
+  created_by: string | null;
+};
+export type TAutomationData = Omit<TAutomation, "id" | "run_count" | "last_run_at" | "created_by">;
 
 export type TTaskRef = { workspaceSlug: string; projectId: string; issueId: string };
 
@@ -139,6 +188,18 @@ class PlivixService extends APIService {
 
   deleteField = (slug: string, projectId: string, id: string) =>
     this.send<void>(this.delete(`${spaceUrl(slug, projectId)}/fields/${id}/`));
+
+  automations = (slug: string, projectId: string) =>
+    this.send<TAutomation[]>(this.get(`${spaceUrl(slug, projectId)}/automations/`));
+
+  createAutomation = (slug: string, projectId: string, data: TAutomationData) =>
+    this.send<TAutomation>(this.post(`${spaceUrl(slug, projectId)}/automations/`, data));
+
+  updateAutomation = (slug: string, projectId: string, id: string, data: Partial<TAutomationData>) =>
+    this.send<TAutomation>(this.patch(`${spaceUrl(slug, projectId)}/automations/${id}/`, data));
+
+  deleteAutomation = (slug: string, projectId: string, id: string) =>
+    this.send<void>(this.delete(`${spaceUrl(slug, projectId)}/automations/${id}/`));
 
   pushKey = () => this.send<{ public_key: string }>(this.get("/api/users/me/push-devices/"));
 

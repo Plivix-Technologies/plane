@@ -5,7 +5,7 @@ from collections import defaultdict
 from django.db.models import Count, Max, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from plane.app.permissions import ROLE, allow_permission, issue_hidden_from_guest
@@ -13,8 +13,9 @@ from plane.app.permissions.base import visible_issue_q
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Issue, Project
 
-from .models import Checklist, ChecklistItem, Field, FieldValue, Repeat
+from .models import Automation, Checklist, ChecklistItem, Field, FieldValue, Repeat
 from .task_serializers import (
+    AutomationSerializer,
     ChecklistItemSerializer,
     ChecklistSerializer,
     FieldSerializer,
@@ -57,6 +58,7 @@ class SpaceExtrasEndpoint(BaseAPIView):
                 "fields": FieldSerializer(project.plivix_fields.all(), many=True).data,
                 "values": values,
                 "checklists": {str(issue_id): [done, total] for issue_id, done, total in checklists},
+                "is_automated": project.plivix_automations.filter(is_active=True).exists(),
                 "repeating": list(Repeat.objects.filter(issue__in=tasks).values_list("issue_id", flat=True)),
             }
         )
@@ -193,3 +195,40 @@ class FieldValueEndpoint(BaseAPIView):
         else:
             FieldValue.objects.update_or_create(field=field, issue=task, defaults={"value": value})
         return Response({"value": value})
+
+
+class AutomationEndpoint(BaseAPIView):
+    def get_automation(self, slug, project_id, pk):
+        return get_object_or_404(Automation, pk=pk, project_id=project_id, project__workspace__slug=slug)
+
+    @allow_permission(EDITORS)
+    def get(self, request, slug, project_id):
+        automations = Automation.objects.filter(project_id=project_id, project__workspace__slug=slug)
+        return Response(AutomationSerializer(automations, many=True).data)
+
+    @allow_permission([ROLE.ADMIN])
+    def post(self, request, slug, project_id):
+        project = get_object_or_404(Project, pk=project_id, workspace__slug=slug)
+        serializer = AutomationSerializer(data=request.data, context={"project_id": project_id})
+        serializer.is_valid(raise_exception=True)
+        if project.plivix_automations.count() >= 100:
+            raise ValidationError("A space has at most 100 automations.")
+        serializer.save(project=project, created_by=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @allow_permission([ROLE.ADMIN])
+    def patch(self, request, slug, project_id, pk):
+        serializer = AutomationSerializer(
+            self.get_automation(slug, project_id, pk),
+            data=request.data,
+            partial=True,
+            context={"project_id": project_id},
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    @allow_permission([ROLE.ADMIN])
+    def delete(self, request, slug, project_id, pk):
+        self.get_automation(slug, project_id, pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

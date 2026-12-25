@@ -3,6 +3,7 @@
 from django.urls import path
 
 from .task_views import (
+    AutomationEndpoint,
     ChecklistEndpoint,
     ChecklistItemEndpoint,
     FieldEndpoint,
@@ -39,6 +40,16 @@ urlpatterns = [
         f"{PROJECT}/fields/<uuid:pk>/",
         FieldEndpoint.as_view(http_method_names=["patch", "delete"]),
         name="plivix-field",
+    ),
+    path(
+        f"{PROJECT}/automations/",
+        AutomationEndpoint.as_view(http_method_names=["get", "post"]),
+        name="plivix-automations",
+    ),
+    path(
+        f"{PROJECT}/automations/<uuid:pk>/",
+        AutomationEndpoint.as_view(http_method_names=["patch", "delete"]),
+        name="plivix-automation",
     ),
     path(f"{TASK}/extras/", TaskExtrasEndpoint.as_view(), name="plivix-task-extras"),
     path(f"{TASK}/repeat/", RepeatEndpoint.as_view(), name="plivix-repeat"),

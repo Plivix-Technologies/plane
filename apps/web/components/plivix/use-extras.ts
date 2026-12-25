@@ -5,6 +5,7 @@
 import { useCallback } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { setToast } from "@plane/blocks/toast";
+import { setChangesByItself } from "@/store/issue/helpers/automated-changes";
 import { plivixService } from "@/services/plivix.service";
 import type { TFieldValue, TSpaceExtras, TTaskExtras, TTaskRef } from "@/services/plivix.service";
 
@@ -15,7 +16,11 @@ const taskKey = (issueId: string) => `PLIVIX_TASK_EXTRAS_${issueId}`;
 export const useSpaceExtras = (workspaceSlug: string | undefined, projectId: string | null | undefined) =>
   useSWR(
     workspaceSlug && projectId ? spaceKey(projectId) : null,
-    () => plivixService.spaceExtras(workspaceSlug ?? "", projectId ?? ""),
+    async () => {
+      const extras = await plivixService.spaceExtras(workspaceSlug ?? "", projectId ?? "");
+      setChangesByItself(projectId ?? "", extras.is_automated || extras.repeating.length > 0);
+      return extras;
+    },
     { dedupingInterval: 10_000 }
   );
 
