@@ -56,6 +56,9 @@ services:
     environment:
       FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-10485760}
       SETUP_CODE: ${SETUP_CODE:?long random, letters and digits}
+      # The workflow puts the commit here. Without a change in this service, Docker Compose keeps the
+      # running container, and with it the old caddyfile.
+      RELEASE: none
     configs:
       - source: caddyfile
         target: /etc/caddy/Caddyfile
