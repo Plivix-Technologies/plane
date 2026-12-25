@@ -7,7 +7,7 @@ to get its source, which this public repository does). Never commit a password o
 ## Making a change
 
 1. Work on a branch, then merge it into `plivix`.
-2. `.github/workflows/plivix-release.yml` builds five images on GitHub's machines and pushes them to
+2. `.github/workflows/plivix-release.yml` builds six images on GitHub's machines and pushes them to
    `ghcr.io/plivix-technologies/plane`. The server never builds.
 3. It then writes the new image names to the branch `deploy`. Dokploy follows that branch and
    pulls the images. Don't edit `deploy` by hand.
@@ -25,6 +25,18 @@ To go back to an earlier version, revert the commit on `plivix`. A change to the
 - Keep the copyright headers, `LICENSE`, `COPYRIGHT.txt`, and the "Source code" links on the
   sign-in page and in the top bar. The AGPL asks for them.
 
+## The connector for Claude
+
+`apps/mcp` lets Claude (and Claude Code) read and manage tasks. In Claude: Settings, Connectors, add a
+custom connector with the address `https://task.plivix.tech/mcp`, sign in, and pick a workspace.
+
+- The tools come from Plane's package `plane-mcp-server` (MIT), pinned in `requirements.txt`. Its own
+  sign-in needs Plane's paid editions, so `server.py` has one. Tools for paid features are left out.
+- Claude can do what that person can do in Plane, not more. The connection is a personal access token
+  named "Claude connector" in their profile settings; deleting it there cuts the connection.
+- Connections are kept encrypted in `plane-redis`, database 1. If that is lost, people connect again.
+- Only Claude and programs on the person's own computer may connect: other addresses are refused.
+
 ## Taking a newer Plane
 
 ```bash
@@ -33,7 +45,7 @@ git fetch upstream tag v1.6.0
 git switch plivix && git merge v1.6.0
 ```
 
-Put the new version in the five `makeplane/plane-*` lines of `docker-compose.yml`, compare its
+Put the new version in the six `makeplane/plane-*` lines of `docker-compose.yml`, compare its
 `caddyfile` with `apps/proxy/Caddyfile.ce`, and compare the services with
 `deployments/cli/community/docker-compose.yml`. Then push.
 
