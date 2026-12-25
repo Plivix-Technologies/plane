@@ -34,11 +34,20 @@ const WORDS: [RegExp, string][] = [
 
 const LOWER_CASE = /^[a-z]/;
 
+/** Texts that change only when they are the whole text, such as the name of a page or a choice in a menu. */
+const WHOLE_TEXTS: Record<string, string> = {
+  Medium: "Normal",
+  Page: "Doc",
+  Pages: "Docs",
+  Analytics: "Reports",
+  "Your work": "My tasks",
+  "Invalid date. Please enter valid date.": "Set a start and a due date to see the progress over time.",
+};
+
 /** Rewords text that people read. */
 export const withPlivixWords = (text: string): string => {
-  if (text === "Medium") return "Normal";
-  if (text === "Pages") return "Docs";
-  if (text === "Page") return "Doc";
+  const wholeText = WHOLE_TEXTS[text];
+  if (wholeText) return wholeText;
   return WORDS.reduce(
     (result, [pattern, replacement]) =>
       result.replace(pattern, (match) => (LOWER_CASE.test(match) ? replacement.toLowerCase() : replacement)),

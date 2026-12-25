@@ -79,11 +79,11 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
 
   const activeLayout = issueFilters?.displayFilters?.layout;
 
-  const { setValue, storedValue } = useLocalStorage("cycle_sidebar_collapsed", false);
+  const { setValue, storedValue } = useLocalStorage("cycle_sidebar_collapsed", "true");
 
-  const isSidebarCollapsed = storedValue === true;
+  const isSidebarCollapsed = storedValue === "true";
   const toggleSidebar = () => {
-    setValue(!isSidebarCollapsed);
+    setValue(`${!isSidebarCollapsed}`);
   };
 
   const handleLayoutChange = useCallback(

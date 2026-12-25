@@ -55,7 +55,8 @@ export const ListColumnsProvider = observer(function ListColumnsProvider({
   groupBy,
   children,
 }: Props) {
-  const projectId = useParams().projectId?.toString();
+  const params = useParams();
+  const projectId = params.projectId?.toString();
   const { getProjectById } = useProject();
   const { areEstimateEnabledByProjectId } = useProjectEstimates();
   const isPhone = useIsPhone();
@@ -64,8 +65,9 @@ export const ListColumnsProvider = observer(function ListColumnsProvider({
     if (!displayProperties?.[key]) return false;
     // The status is the title of the group
     if (key === "state") return groupBy !== "state";
-    if (key === "modules") return !!space?.module_view;
-    if (key === "cycle") return !!space?.cycle_view;
+    // Inside a list or a sprint, every task would show the same one
+    if (key === "modules") return !!space?.module_view && !params.moduleId;
+    if (key === "cycle") return !!space?.cycle_view && !params.cycleId;
     if (key === "estimate") return !!projectId && areEstimateEnabledByProjectId(projectId);
     return true;
   })

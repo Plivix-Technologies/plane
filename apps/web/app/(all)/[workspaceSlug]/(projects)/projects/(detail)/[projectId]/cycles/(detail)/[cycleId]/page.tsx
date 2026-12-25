@@ -29,7 +29,7 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
   const { getProjectById } = useProject();
   // const { issuesFilter } = useIssues(EIssuesStoreType.CYCLE);
   // hooks
-  const { setValue, storedValue } = useLocalStorage("cycle_sidebar_collapsed", false);
+  const { setValue, storedValue } = useLocalStorage("cycle_sidebar_collapsed", "true");
 
   useCyclesDetails({
     workspaceSlug,
@@ -37,7 +37,7 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
     cycleId,
   });
   // derived values
-  const isSidebarCollapsed = storedValue ? (storedValue === true ? true : false) : false;
+  const isSidebarCollapsed = storedValue === "true";
   const cycle = getCycleById(cycleId);
   const project = getProjectById(projectId);
   const pageTitle = project?.name && cycle?.name ? `${project?.name} - ${cycle?.name}` : undefined;
@@ -45,7 +45,7 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
   /**
    * Toggles the sidebar
    */
-  const toggleSidebar = () => setValue(!isSidebarCollapsed);
+  const toggleSidebar = () => setValue(`${!isSidebarCollapsed}`);
 
   // const activeLayout = issuesFilter?.issueFilters?.displayFilters?.layout;
   return (

@@ -17,6 +17,7 @@ import {
   LayerStackOutline,
   ListLayoutOutline,
   ListOutline,
+  LockOutline,
   PreferencesOutline,
   StarOutline,
   SubWorkItemsOutline,
@@ -36,9 +37,9 @@ import {
   ISSUE_GROUP_BY_OPTIONS,
 } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { EIssueLayoutTypes, EIssuesStoreType } from "@plane/types";
+import { EIssueLayoutTypes, EIssuesStoreType, EViewAccess } from "@plane/types";
 import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
-import { cn } from "@plane/utils";
+import { cn, getPublishViewLink } from "@plane/utils";
 // components
 import { WorkItemsModal } from "@/components/analytics/work-items/modal";
 import { CycleQuickActions } from "@/components/cycles/quick-actions";
@@ -48,6 +49,7 @@ import { PhoneBackButton } from "../phone/back-button";
 import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { useHierarchy } from "@/components/plivix/use-hierarchy";
 import { CreateUpdateProjectViewModal } from "@/components/views/modal";
+import { ViewQuickActions } from "@/components/views/quick-actions";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -71,9 +73,13 @@ const LAYOUTS = [
   { key: EIssueLayoutTypes.SPREADSHEET, label: "Table", Icon: TableLayoutOutline },
 ];
 
-type TStoreType = EIssuesStoreType.PROJECT | EIssuesStoreType.MODULE | EIssuesStoreType.CYCLE;
+type TStoreType =
+  | EIssuesStoreType.PROJECT
+  | EIssuesStoreType.MODULE
+  | EIssuesStoreType.CYCLE
+  | EIssuesStoreType.PROJECT_VIEW;
 
-/** The top of a space, a list or a sprint: where you are, its views, and the toolbar. */
+/** The top of a space, a list, a sprint or a saved view: where you are, its views, and the toolbar. */
 export const TasksHeader = observer(function TasksHeader({ storeType }: { storeType: TStoreType }) {
   const params = useParams();
   const router = useRouter();
@@ -82,7 +88,8 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
   const projectId = params.projectId?.toString() ?? "";
   const moduleId = params.moduleId?.toString();
   const cycleId = params.cycleId?.toString();
-  const entityId = moduleId ?? cycleId ?? projectId;
+  const viewId = params.viewId?.toString();
+  const entityId = moduleId ?? cycleId ?? viewId ?? projectId;
   const parentRef = useRef<HTMLDivElement>(null);
   // states
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
@@ -92,10 +99,11 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
     issuesFilter: { issueFilters },
   } = useIssues(storeType);
   const { updateFilters } = useIssuesActions(storeType);
+  const { issuesFilter: spaceFilter } = useIssues(EIssuesStoreType.PROJECT);
   const { getProjectById, addProjectToFavorites, removeProjectFromFavorites } = useProject();
   const { getModuleById, addModuleToFavorites, removeModuleFromFavorites } = useModule();
   const { getCycleById } = useCycle();
-  const { getProjectViews } = useProjectView();
+  const { getProjectViews, getViewById, addViewToFavorites, removeViewFromFavorites } = useProjectView();
   const { entityMap } = useFavorite();
   const { toggleCreateIssueModal } = useCommandPalette();
   const { allowPermissions } = useUserPermissions();
@@ -108,6 +116,8 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
   const folder = folders.find(({ id }) => id === list?.folder_id);
   const listDetails = moduleId ? getModuleById(moduleId) : undefined;
   const cycleDetails = cycleId ? getCycleById(cycleId) : undefined;
+  const view = viewId ? getViewById(viewId) : undefined;
+  const publishLink = view?.anchor ? getPublishViewLink(view.anchor) : undefined;
   const displayFilters = issueFilters?.displayFilters;
   const layout = displayFilters?.layout ?? EIssueLayoutTypes.LIST;
   const layoutOptions = ISSUE_DISPLAY_FILTERS_BY_PAGE.issues.layoutOptions[layout];
@@ -131,8 +141,19 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
   const setDisplayProperties = (properties: Partial<IIssueDisplayProperties>) =>
     void updateFilters(projectId, EIssueFilterType.DISPLAY_PROPERTIES, properties);
 
+  /** A saved view keeps its own layout, so List, Board and the others lead back to the space. */
+  const openLayout = async (newLayout: EIssueLayoutTypes) => {
+    if (!viewId) return setDisplayFilters({ layout: newLayout });
+    await spaceFilter.fetchFilters(workspaceSlug, projectId);
+    void spaceFilter.updateFilters(workspaceSlug, projectId, EIssueFilterType.DISPLAY_FILTERS, { layout: newLayout });
+    router.push(`${base}/issues`);
+  };
+
   const toggleFavorite = () => {
-    if (moduleId) {
+    if (viewId) {
+      const change = isFavorite ? removeViewFromFavorites : addViewToFavorites;
+      void change(workspaceSlug, projectId, viewId);
+    } else if (moduleId) {
       const change = isFavorite ? removeModuleFromFavorites : addModuleToFavorites;
       void change(workspaceSlug, projectId, moduleId);
     } else {
@@ -144,7 +165,7 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
   const crumbClassName =
     "flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-body-xs-medium text-secondary hover:bg-layer-transparent-hover";
   const slash = <span className="shrink-0 text-body-xs-regular text-placeholder">/</span>;
-  const title = listDetails?.name ?? list?.name ?? cycleDetails?.name;
+  const title = listDetails?.name ?? list?.name ?? cycleDetails?.name ?? view?.name;
 
   return (
     <div className="flex w-full flex-col">
@@ -179,7 +200,7 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
           )}
           {folder && (
             <>
-              {slash}
+              <span className="hidden sm:contents">{slash}</span>
               <span className={cn(crumbClassName, "hidden hover:bg-transparent sm:flex")}>
                 <FolderOutline className="size-4 shrink-0 text-tertiary" />
                 <span className="truncate">{folder.name}</span>
@@ -192,6 +213,8 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
               <span className={cn(crumbClassName, "text-primary hover:bg-transparent")}>
                 {cycleId ? (
                   <CyclesOutline className="size-4 shrink-0 text-tertiary" />
+                ) : viewId ? (
+                  <ViewsOutline className="size-4 shrink-0 text-tertiary" />
                 ) : (
                   <ListOutline className="size-4 shrink-0 text-tertiary" />
                 )}
@@ -210,7 +233,24 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
           )}
         </nav>
         <div className="flex shrink-0 items-center gap-1">
-          {canEdit && (
+          {(view?.is_locked || view?.access === EViewAccess.PRIVATE) && (
+            <LockOutline
+              role="img"
+              aria-label={view.is_locked ? t("common.locked") : "Private"}
+              className="size-4 text-tertiary"
+            />
+          )}
+          {publishLink && (
+            <a
+              href={publishLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-caption-md-medium underline"
+            >
+              {t("common.live")}
+            </a>
+          )}
+          {canEdit && !viewId && (
             <IconButton
               variant="ghost"
               size="md"
@@ -237,6 +277,15 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
               workspaceSlug={workspaceSlug}
             />
           )}
+          {view && (
+            <ViewQuickActions
+              parentRef={parentRef}
+              customClassName="grid size-7 shrink-0 place-items-center rounded-md"
+              projectId={projectId}
+              view={view}
+              workspaceSlug={workspaceSlug}
+            />
+          )}
           {cycleId && (
             <CycleQuickActions
               parentRef={parentRef}
@@ -255,15 +304,15 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
               key,
               label,
               icon: <LayoutIcon className="size-4" />,
-              isActive: layout === key,
-              onSelect: () => setDisplayFilters({ layout: key }),
+              isActive: !viewId && layout === key,
+              onSelect: () => void openLayout(key),
             })),
-            ...(storeType === EIssuesStoreType.PROJECT ? (getProjectViews(projectId) ?? []) : []).map((view) => ({
-              key: view.id,
-              label: view.name,
+            ...(moduleId || cycleId ? [] : (getProjectViews(projectId) ?? [])).map(({ id, name }) => ({
+              key: id,
+              label: name,
               icon: <ViewsOutline className="size-4" />,
-              isActive: false,
-              onSelect: () => router.push(`${base}/views/${view.id}`),
+              isActive: id === viewId,
+              onSelect: () => router.push(`${base}/views/${id}`),
             })),
           ]}
           trailing={
@@ -286,7 +335,29 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
       {/* Toolbar */}
       <div className="flex items-center justify-between gap-2 px-3 py-2 md:px-4">
         <div className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto">
-          {groupOptions.length > 0 && (
+          {view && !view.is_locked && (
+            <Menu>
+              <MenuTrigger
+                render={
+                  <ToolbarChip
+                    icon={<ListLayoutOutline className="size-3.5" />}
+                    label={`Show as: ${LAYOUTS.find(({ key }) => key === layout)?.label ?? "List"}`}
+                  />
+                }
+              />
+              <MenuContent side="bottom" align="start">
+                {LAYOUTS.map(({ key, label }) => (
+                  <MenuItem
+                    key={key}
+                    label={label}
+                    selected={layout === key}
+                    onClick={() => setDisplayFilters({ layout: key })}
+                  />
+                ))}
+              </MenuContent>
+            </Menu>
+          )}
+          {!view?.is_locked && groupOptions.length > 0 && (
             <Menu>
               <MenuTrigger
                 render={
@@ -313,7 +384,7 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
               </MenuContent>
             </Menu>
           )}
-          {layoutOptions?.extra_options.values.includes("sub_issue") && (
+          {!view?.is_locked && layoutOptions?.extra_options.values.includes("sub_issue") && (
             <ToolbarChip
               icon={<SubWorkItemsOutline className="size-3.5" />}
               label="Subtasks"
@@ -322,27 +393,29 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
               onClick={() => setDisplayFilters({ sub_issue: !displayFilters?.sub_issue })}
             />
           )}
-          <FiltersDropdown
-            title="Customize"
-            placement="bottom-start"
-            menuButton={
-              <span className="flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-subtle-1 bg-surface-1 px-2.5 text-caption-md-medium whitespace-nowrap text-secondary hover:bg-layer-transparent-hover">
-                <PreferencesOutline className="size-3.5" />
-                Customize
-              </span>
-            }
-          >
-            <DisplayFiltersSelection
-              layoutDisplayFiltersOptions={layoutOptions}
-              displayFilters={displayFilters ?? {}}
-              handleDisplayFiltersUpdate={setDisplayFilters}
-              displayProperties={issueFilters?.displayProperties ?? {}}
-              handleDisplayPropertiesUpdate={setDisplayProperties}
-              ignoreGroupedFilters={moduleId ? ["module"] : cycleId ? ["cycle"] : []}
-              cycleViewDisabled={!project?.cycle_view}
-              moduleViewDisabled={!project?.module_view}
-            />
-          </FiltersDropdown>
+          {!view?.is_locked && (
+            <FiltersDropdown
+              title="Customize"
+              placement="bottom-start"
+              menuButton={
+                <span className="flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-subtle-1 bg-surface-1 px-2.5 text-caption-md-medium whitespace-nowrap text-secondary hover:bg-layer-transparent-hover">
+                  <PreferencesOutline className="size-3.5" />
+                  Customize
+                </span>
+              }
+            >
+              <DisplayFiltersSelection
+                layoutDisplayFiltersOptions={layoutOptions}
+                displayFilters={displayFilters ?? {}}
+                handleDisplayFiltersUpdate={setDisplayFilters}
+                displayProperties={issueFilters?.displayProperties ?? {}}
+                handleDisplayPropertiesUpdate={setDisplayProperties}
+                ignoreGroupedFilters={moduleId ? ["module"] : cycleId ? ["cycle"] : []}
+                cycleViewDisabled={!project?.cycle_view}
+                moduleViewDisabled={!project?.module_view}
+              />
+            </FiltersDropdown>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <WorkItemFiltersToggle entityType={storeType} entityId={entityId} />

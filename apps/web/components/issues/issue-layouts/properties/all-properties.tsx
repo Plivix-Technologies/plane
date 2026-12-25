@@ -714,7 +714,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
 
   if (columns) {
     return columns.map(({ key, width }) => (
-      <div key={key} className="flex shrink-0 items-center px-1" style={{ width }}>
+      <div key={key} className="flex shrink-0 items-center overflow-hidden px-1" style={{ width }}>
         {entries.find((entry) => entry.key === key)?.chip}
       </div>
     ));

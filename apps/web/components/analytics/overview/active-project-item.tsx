@@ -5,7 +5,7 @@
  */
 
 // plane package imports
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { ProjectsOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { Badge } from "@makeplane/propel/components/badge";
@@ -40,7 +40,12 @@ function ActiveProjectItem(props: Props) {
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-layer-1">
           <span className="grid h-4 w-4 flex-shrink-0 place-items-center">
             {projectDetails?.logo_props ? (
-              <Logo logo={projectDetails?.logo_props} size={16} />
+              <SpaceAvatar
+                id={projectDetails?.id}
+                name={projectDetails?.name}
+                logo={projectDetails?.logo_props}
+                size={20}
+              />
             ) : (
               <span className="grid h-4 w-4 flex-shrink-0 place-items-center">
                 <ProjectsOutline className="h-4 w-4" />

@@ -10,7 +10,7 @@ import { useTranslation } from "@plane/i18n";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { DialogActions, DialogBody, DialogInfo, DialogMain } from "@makeplane/propel/components/dialog";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 // components
 // hooks
 import { useProject } from "@/hooks/store/use-project";
@@ -44,8 +44,13 @@ export const ProjectFeatureUpdate = observer(function ProjectFeatureUpdate(props
         <DialogInfo>
           <div className="flex gap-1 text-body-xs-medium text-tertiary">
             {t("congrats")}
-            <Logo logo={currentProjectDetails.logo_props} /> <p className="break-all">{currentProjectDetails.name}</p>{" "}
-            {t("created").toLowerCase()}.
+            <SpaceAvatar
+              id={currentProjectDetails.id}
+              name={currentProjectDetails.name}
+              logo={currentProjectDetails.logo_props}
+              size={18}
+            />{" "}
+            <p className="break-all">{currentProjectDetails.name}</p> {t("created").toLowerCase()}.
           </div>
         </DialogInfo>
         <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label={t("close")} />

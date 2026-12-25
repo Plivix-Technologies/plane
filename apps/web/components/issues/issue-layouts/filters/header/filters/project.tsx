@@ -5,7 +5,7 @@
  */
 
 import { observer } from "mobx-react";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 // components
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
 // hooks
@@ -30,7 +30,7 @@ export const FilterProjects = observer(function FilterProjects(props: Props) {
         label: project.name,
         icon: (
           <span className="grid size-4 shrink-0 place-items-center">
-            <Logo logo={project.logo_props} size={12} />
+            <SpaceAvatar id={project.id} name={project.name} logo={project.logo_props} size={14} />
           </span>
         ),
       },

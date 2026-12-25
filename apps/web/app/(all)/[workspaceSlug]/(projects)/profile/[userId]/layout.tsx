@@ -89,11 +89,11 @@ function UseProfileLayout({ params }: Route.ComponentProps) {
                   />
                 )}
               </div>
-              {!isSmallerScreen && <ProfileSidebar userProjectsData={userProjectsData} />}
+              {!isSmallerScreen && !isIssuesTab && <ProfileSidebar userProjectsData={userProjectsData} />}
             </div>
           </ContentWrapper>
         </div>
-        {isSmallerScreen && <ProfileSidebar userProjectsData={userProjectsData} />}
+        {isSmallerScreen && !isIssuesTab && <ProfileSidebar userProjectsData={userProjectsData} />}
       </div>
     </>
   );

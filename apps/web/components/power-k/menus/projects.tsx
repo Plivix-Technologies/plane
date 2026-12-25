@@ -6,7 +6,7 @@
 
 import React from "react";
 // components
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 // plane imports
 import type { TPartialProject } from "@plane/types";
 // local imports
@@ -24,7 +24,7 @@ export function PowerKProjectsMenu({ projects, onSelect }: Props) {
       getKey={(project) => project.id}
       getIconNode={(project) => (
         <span className="shrink-0">
-          <Logo logo={project.logo_props} size={14} />
+          <SpaceAvatar id={project.id} name={project.name} logo={project.logo_props} size={18} />
         </span>
       )}
       getValue={(project) => project.name}

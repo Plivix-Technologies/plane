@@ -14,10 +14,10 @@ export const colorFor = (text: string) => {
   return COLORS[sum % COLORS.length];
 };
 
-type Props = { id: string; name: string; logo?: TLogoProps; size?: number; className?: string };
+type Props = { id?: string; name?: string; logo?: TLogoProps; size?: number; className?: string };
 
 /** The space's own emoji or icon, or its first letter on a color. */
-export function SpaceAvatar({ id, name, logo, size = 20, className }: Props) {
+export function SpaceAvatar({ id = "", name = "", logo, size = 20, className }: Props) {
   const hasLogo = !!logo?.in_use && !!(logo.in_use === "emoji" ? logo.emoji?.value : logo.icon?.name);
   if (hasLogo)
     return (

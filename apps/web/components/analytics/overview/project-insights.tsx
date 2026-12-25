@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 // plane package imports
-import { useTranslation } from "@plane/i18n";
+import { useTranslation, withPlivixWords } from "@plane/i18n";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import type { TChartData } from "@plane/types";
 import { cn } from "@plane/utils";
@@ -53,6 +53,13 @@ const ProjectInsights = observer(function ProjectInsights() {
       )
   );
 
+  // The server names them in its own words
+  const insights = (projectInsightsData ?? []).map(({ key, name, count }) => ({
+    key,
+    count,
+    name: withPlivixWords(name),
+  }));
+
   return (
     <AnalyticsSectionWrapper
       title={`${t("workspace_analytics.project_insights")}`}
@@ -74,7 +81,7 @@ const ProjectInsights = observer(function ProjectInsights() {
             <Suspense fallback={<ProjectInsightsLoader />}>
               <RadarChart
                 className={cn(ANALYTICS_CHART_HEIGHT_CLASSNAME, "w-full text-accent-primary xl:w-3/5")}
-                data={projectInsightsData}
+                data={insights}
                 dataKey="key"
                 radars={[
                   {
@@ -105,7 +112,7 @@ const ProjectInsights = observer(function ProjectInsights() {
                 <div>{t("workspace_analytics.trend_on_charts")}</div>
                 <div>{t("common.work_items")}</div>
               </div>
-              {projectInsightsData?.map((item) => (
+              {insights.map((item) => (
                 <div key={item.key} className="flex items-center justify-between text-body-xs-regular text-primary">
                   <div>{item.name}</div>
                   <div className="flex items-center gap-1">

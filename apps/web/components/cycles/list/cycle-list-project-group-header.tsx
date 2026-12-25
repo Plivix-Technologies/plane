@@ -6,7 +6,7 @@
 
 import React from "react";
 import { observer } from "mobx-react";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
 // icons
 import { Row } from "@plane/blocks/layout";
@@ -37,7 +37,7 @@ export const CycleListProjectGroupHeader = observer(function CycleListProjectGro
         })}
       />
       <div className="flex size-4 flex-shrink-0 items-center justify-center overflow-hidden">
-        <Logo logo={project.logo_props} size={16} />
+        <SpaceAvatar id={project.id} name={project.name} logo={project.logo_props} size={18} />
       </div>
       <div className="relative flex w-full flex-row items-center gap-1 overflow-hidden">
         <div className="line-clamp-1 inline-block truncate font-medium text-primary">{project.name}</div>

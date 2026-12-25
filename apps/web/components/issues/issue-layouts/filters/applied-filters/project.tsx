@@ -5,7 +5,7 @@
  */
 
 import { observer } from "mobx-react";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { RemovableChip } from "@/components/common/removable-chip";
@@ -32,7 +32,14 @@ export const AppliedProjectFilters = observer(function AppliedProjectFilters(pro
           <RemovableChip
             key={projectId}
             variant="soft"
-            icon={<Logo logo={projectDetails.logo_props} size={12} />}
+            icon={
+              <SpaceAvatar
+                id={projectDetails.id}
+                name={projectDetails.name}
+                logo={projectDetails.logo_props}
+                size={14}
+              />
+            }
             label={projectDetails.name}
             ariaLabel={projectDetails.name}
             onRemove={editable ? () => handleRemove(projectId) : undefined}

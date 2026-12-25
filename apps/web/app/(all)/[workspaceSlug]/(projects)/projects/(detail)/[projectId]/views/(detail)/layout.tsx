@@ -5,15 +5,19 @@
  */
 
 import { Outlet } from "react-router";
+import { EIssuesStoreType } from "@plane/types";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
-// local components
-import { ProjectViewIssuesHeader } from "./[viewId]/header";
+import { TasksHeader } from "@/components/plivix/header/tasks-header";
 
 export default function ProjectViewIssuesLayout() {
   return (
     <>
-      <AppHeader header={<ProjectViewIssuesHeader />} />
+      <AppHeader
+        header={<TasksHeader storeType={EIssuesStoreType.PROJECT_VIEW} />}
+        rowClassName="h-auto px-0!"
+        hasBackButton
+      />
       <ContentWrapper>
         <Outlet />
       </ContentWrapper>

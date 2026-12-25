@@ -9,15 +9,14 @@ import { Controller, useFormContext } from "react-hook-form";
 // plane imports
 import { ETabIndices } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { EmojiPicker, Logo } from "@plane/blocks/emoji-icon-picker";
+import { EmojiPicker } from "@plane/blocks/emoji-icon-picker";
 import { CloseOutline } from "@makeplane/propel/icons";
 // plane types
 import type { IProject } from "@plane/types";
 // plane ui
 import { getTabIndex } from "@plane/utils";
 // components
-import { CoverImage } from "@/components/common/cover-image";
-import { ImagePickerPopover } from "@/components/core/image-picker-popover";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 
 type Props = {
   handleClose: () => void;
@@ -32,45 +31,31 @@ function ProjectCreateHeader(props: Props) {
   const { handleClose, isMobile = false, handleFormOnChange, isClosable = true } = props;
   const { watch, control, setValue } = useFormContext<IProject>();
   const { t } = useTranslation();
-  // derived values
-  const coverImage = watch("cover_image_url");
-
   const [isOpen, setIsOpen] = useState(false);
   const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
 
   return (
-    <div className="group relative h-44 w-full rounded-lg">
-      <CoverImage
-        src={coverImage}
-        alt={t("project_cover_image_alt")}
-        className="absolute top-0 left-0 h-full w-full rounded-lg"
-      />
-      {isClosable && (
-        <div className="absolute top-2 right-2 p-2">
-          <button type="button" aria-label={t("close")} onClick={handleClose} tabIndex={getIndex("close")}>
-            <CloseOutline className="h-5 w-5 text-on-color" />
-          </button>
+    <div className="flex flex-col gap-4 px-3 pt-2">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-h5-semibold text-primary">Create a space</h2>
+          <p className="pt-1 text-body-sm-regular text-secondary">
+            A space holds the folders, lists and tasks of a team, a client or a kind of work.
+          </p>
         </div>
-      )}
-      <div className="absolute right-2 bottom-2">
-        <Controller
-          name="cover_image_url"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <ImagePickerPopover
-              label={t("change_cover")}
-              onChange={(data) => {
-                onChange(data);
-                handleFormOnChange?.();
-              }}
-              control={control}
-              value={value ?? null}
-              tabIndex={getIndex("cover_image")}
-            />
-          )}
-        />
+        {isClosable && (
+          <button
+            type="button"
+            aria-label={t("close")}
+            onClick={handleClose}
+            tabIndex={getIndex("close")}
+            className="grid size-7 shrink-0 place-items-center rounded-md text-secondary hover:bg-layer-1-hover"
+          >
+            <CloseOutline className="size-4" />
+          </button>
+        )}
       </div>
-      <div className="absolute -bottom-[22px] left-3">
+      <div className="flex items-center gap-2">
         <Controller
           name="logo_props"
           control={control}
@@ -83,7 +68,7 @@ function ProjectCreateHeader(props: Props) {
               buttonClassName="flex items-center justify-center"
               label={
                 <span className="grid h-11 w-11 place-items-center rounded-md border border-subtle bg-layer-2">
-                  <Logo logo={value} size={20} />
+                  <SpaceAvatar name={watch("name") || "Space"} logo={value} size={28} />
                 </span>
               }
               onChange={(val: any) => {
@@ -111,6 +96,7 @@ function ProjectCreateHeader(props: Props) {
             />
           )}
         />
+        <span className="text-body-sm-medium text-secondary">Icon and name</span>
       </div>
     </div>
   );

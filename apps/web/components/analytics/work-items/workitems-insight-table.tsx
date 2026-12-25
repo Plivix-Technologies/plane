@@ -12,7 +12,7 @@ import useSWR from "swr";
 import { ProjectsOutline, UserOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { useTranslation } from "@plane/i18n";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 // plane package imports
 import type { AnalyticsTableDataMap, WorkItemInsightColumns } from "@plane/types";
 // plane web components
@@ -88,7 +88,7 @@ const WorkItemsInsightTable = observer(function WorkItemsInsightTable() {
               return (
                 <div className="flex items-center gap-2">
                   {project?.logo_props ? (
-                    <Logo logo={project.logo_props} size={18} />
+                    <SpaceAvatar id={project.id} name={project.name} logo={project.logo_props} size={18} />
                   ) : (
                     <ProjectsOutline className="h-4 w-4" />
                   )}

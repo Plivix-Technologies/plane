@@ -30,7 +30,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { setPromiseToast, setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IProject, IUserLite } from "@plane/types";
@@ -258,7 +258,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
           {/* fades the cover into the card surface below it */}
           <div className="absolute inset-0 rounded-t bg-[linear-gradient(180deg,var(--background-color-layer-transparent-selected)_40%,var(--background-color-layer-2)_100%)]" />
           <div className="absolute top-3 left-3 grid size-9 place-items-center rounded-md bg-layer-3">
-            <Logo logo={project.logo_props} size={20} />
+            <SpaceAvatar id={project.id} name={project.name} logo={project.logo_props} size={30} />
           </div>
           {(menuItems.length > 0 || showFavorite) && (
             <div

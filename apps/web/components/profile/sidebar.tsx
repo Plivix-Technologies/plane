@@ -4,13 +4,15 @@
  * See the LICENSE file for details.
  */
 
+// oxlint-disable react-hooks/exhaustive-deps -- as in Plane's own code
+
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
 import { useOutsideClickDetector } from "@plane/hooks";
 import { useTranslation } from "@plane/i18n";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
@@ -169,7 +171,12 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                         hug
                         icon={
                           <span aria-hidden className="grid size-4 shrink-0 place-items-center">
-                            <Logo logo={projectDetails.logo_props} />
+                            <SpaceAvatar
+                              id={projectDetails.id}
+                              name={projectDetails.name}
+                              logo={projectDetails.logo_props}
+                              size={16}
+                            />
                           </span>
                         }
                         trigger={<span className="truncate text-body-xs-medium">{projectDetails.name}</span>}

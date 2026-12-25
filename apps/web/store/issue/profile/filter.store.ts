@@ -54,6 +54,17 @@ export interface IProfileIssuesFilter extends IBaseIssueFilterStore {
   ) => Promise<void>;
 }
 
+/** How "My tasks" shows until the person changes it: grouped by status, with the same columns as a list */
+const DEFAULT_DISPLAY_FILTERS: IIssueDisplayFilterOptions = { group_by: "state_detail.group" };
+const DEFAULT_DISPLAY_PROPERTIES: IIssueDisplayProperties = {
+  key: false,
+  start_date: false,
+  estimate: false,
+  modules: false,
+  cycle: false,
+  state: false,
+};
+
 export class ProfileIssuesFilter extends IssueFilterHelperStore implements IProfileIssuesFilter {
   // observables
   userId: string = "";
@@ -141,8 +152,12 @@ export class ProfileIssuesFilter extends IssueFilterHelperStore implements IProf
     const _filters = this.handleIssuesLocalFilters.get(EIssuesStoreType.PROFILE, workspaceSlug, userId, undefined);
 
     const richFilters: TWorkItemFilterExpression = _filters?.rich_filters;
-    const displayFilters: IIssueDisplayFilterOptions = this.computedDisplayFilters(_filters?.display_filters);
-    const displayProperties: IIssueDisplayProperties = this.computedDisplayProperties(_filters?.display_properties);
+    const displayFilters: IIssueDisplayFilterOptions = this.computedDisplayFilters(
+      _filters?.display_filters ?? DEFAULT_DISPLAY_FILTERS
+    );
+    const displayProperties: IIssueDisplayProperties = this.computedDisplayProperties(
+      _filters?.display_properties ?? DEFAULT_DISPLAY_PROPERTIES
+    );
     const kanbanFilters = {
       group_by: _filters?.kanban_filters?.group_by || [],
       sub_group_by: _filters?.kanban_filters?.sub_group_by || [],

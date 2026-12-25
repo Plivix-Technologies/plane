@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { observer } from "mobx-react";
 // plane package imports
 import { Select } from "@plane/blocks/select";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { ProjectsOutline } from "@makeplane/propel/icons";
 import type { TLogoProps } from "@plane/types";
 // hooks
@@ -68,7 +68,7 @@ export const ProjectSelect = observer(function ProjectSelect(props: Props) {
       getOptionSearchText={(option) => option.query}
       getOptionIcon={(option) =>
         option.logo_props ? (
-          <Logo logo={option.logo_props} size={16} />
+          <SpaceAvatar id={option.id} name={option.name} logo={option.logo_props} size={18} />
         ) : (
           <ProjectsOutline className="size-4 shrink-0" />
         )

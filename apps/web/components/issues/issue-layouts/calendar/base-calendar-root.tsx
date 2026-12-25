@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+// oxlint-disable react-hooks/exhaustive-deps -- as in Plane's own code
+
 import type { FC } from "react";
 import { useCallback, useEffect } from "react";
 import { observer } from "mobx-react";
@@ -163,7 +165,7 @@ export const BaseCalendarRoot = observer(function BaseCalendarRoot(props: IBaseC
           issues={issueMap}
           groupedIssueIds={groupedIssueIds}
           layout={displayFilters?.calendar?.layout}
-          showWeekends={displayFilters?.calendar?.show_weekends ?? false}
+          showWeekends={displayFilters?.calendar?.show_weekends ?? true}
           issueCalendarView={issueCalendarView}
           quickActions={({ issue, parentRef, customActionButton, placement }) => (
             <QuickActions

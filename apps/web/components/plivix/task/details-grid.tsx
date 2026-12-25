@@ -39,7 +39,7 @@ import { useUserProfile } from "@/hooks/store/user";
 import { getTrackedTime } from "./tracked-time";
 
 /** A date reads as text until the mouse is on it. */
-const DATE_CLASSNAME = "border-transparent bg-transparent text-body-xs-medium";
+const DATE_CLASSNAME = "shrink-0 border-transparent bg-transparent px-1 text-body-xs-medium";
 
 function Row({
   icon: RowIcon,

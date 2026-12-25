@@ -9,7 +9,7 @@ import { ProjectsOutline } from "@makeplane/propel/icons";
 // plane imports
 import type { BreadcrumbNavigationItem, TCrumbLabelProps } from "@plane/blocks/breadcrumb";
 import { Breadcrumbs, BreadcrumbNavigationSelect } from "@plane/blocks/breadcrumb";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { useTranslation } from "@plane/i18n";
 import { SwitcherLabel } from "@/components/common/switcher-label";
 // hooks
@@ -69,7 +69,14 @@ export const ProjectBreadcrumb = observer(function ProjectBreadcrumb(props: TPro
             router.push(`/${workspaceSlug}/projects/${value}/issues`);
           }}
           label={currentProjectDetails.name}
-          icon={<Logo logo={currentProjectDetails.logo_props} size={14} />}
+          icon={
+            <SpaceAvatar
+              id={currentProjectDetails.id}
+              name={currentProjectDetails.name}
+              logo={currentProjectDetails.logo_props}
+              size={16}
+            />
+          }
           handleOnClick={() => {
             if (handleOnClick) handleOnClick();
             else router.push(`/${workspaceSlug}/projects/${currentProjectDetails.id}/issues/`);

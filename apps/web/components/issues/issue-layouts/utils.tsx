@@ -28,7 +28,7 @@ import {
 // plane types
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { EIconSize, ISSUE_PRIORITIES, STATE_GROUPS } from "@plane/constants";
-import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import type { ISvgIcons } from "@plane/blocks/icons";
 import { CycleGroupIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
 import type {
@@ -173,7 +173,7 @@ const getProjectColumns = (): IGroupByColumn[] | undefined => {
         name: project.name,
         icon: (
           <div className="grid h-6 w-6 flex-shrink-0 place-items-center">
-            <Logo logo={project.logo_props} />
+            <SpaceAvatar id={project.id} name={project.name} logo={project.logo_props} size={16} />
           </div>
         ),
         payload: { project_id: project.id },
