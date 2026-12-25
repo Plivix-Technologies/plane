@@ -79,10 +79,87 @@ function buildSlab(corners: readonly Point[]) {
       transform: `translate3d(${em(x)}, ${em(y)}, ${em(-DEPTH / 2)}) rotateZ(${angle.toFixed(2)}deg) rotateX(90deg)`,
     };
   });
-  return { face, sides };
+  const cast: CSSProperties = { left: em(left - 40), width: em(width + 80) };
+  return { face, sides, cast };
 }
 
 const SLABS = PARTS.map(([name, corners]) => ({ name, slab: buildSlab(corners) }));
+
+const BALL_POINTS = 24;
+const BALL_RADIUS = 118;
+const BALL_BOX = 1000;
+const GROUND = 400;
+const JUMP = 360;
+
+const toClipPath = (points: readonly Point[]) =>
+  `polygon(${points
+    .map(([x, y]) => `${((x / BALL_BOX + 0.5) * 100).toFixed(1)}% ${((y / BALL_BOX + 0.5) * 100).toFixed(1)}%`)
+    .join(", ")})`;
+
+/** A part's outline and a circle with the same number of points, so that one can turn into the other. */
+function buildBall(corners: readonly Point[], index: number) {
+  const middle = corners.reduce<Point>(([x, y], corner) => [x + corner[0] / 4, y + corner[1] / 4], [0, 0]);
+  const perSide = BALL_POINTS / corners.length;
+  const outline = corners.flatMap(([x, y], side): Point[] => {
+    const [nextX, nextY] = corners[(side + 1) % corners.length];
+    return Array.from({ length: perSide }, (_, step): Point => {
+      const share = step / perSide;
+      return [x + (nextX - x) * share - middle[0], y + (nextY - y) * share - middle[1]];
+    });
+  });
+  const start = Math.atan2(outline[0][1], outline[0][0]);
+  const circle = outline.map((_, step): Point => {
+    const angle = start + (step / BALL_POINTS) * 2 * Math.PI;
+    return [Math.cos(angle) * BALL_RADIUS, Math.sin(angle) * BALL_RADIUS];
+  });
+
+  const right = middle[0] - CENTER[0];
+  const down = middle[1] - CENTER[1];
+  const column = (index - 1) * 300;
+  const delay = `${index * 0.1}s`;
+  const ball = {
+    left: em(right - BALL_BOX / 2),
+    top: em(down - BALL_BOX / 2),
+    "--ground": `${em(column - right)}, ${em(GROUND - down)}`,
+    "--air": `${em(column - right)}, ${em(GROUND - JUMP - down)}`,
+    "--flat": toClipPath(outline),
+    "--ball": toClipPath(circle),
+    "--ball-color": `var(--plivix-loader-${["back", "front", "end"][index]})`,
+    "--delay": delay,
+  } as CSSProperties;
+  const touch = { left: em(column - 125), "--delay": delay } as CSSProperties;
+  return { ball, touch };
+}
+
+const BALLS = PARTS.map(([name, corners], index) => ({ name, ...buildBall(corners, index) }));
+
+/** The blueprint: a long line through every edge of the logo, and a dot on every corner. */
+const LINE_LENGTH = 2600;
+const LINES = PARTS.flatMap(([, corners], part) =>
+  corners.map(([x, y], index): CSSProperties => {
+    const [nextX, nextY] = corners[(index + 1) % corners.length];
+    const order = part * corners.length + index;
+    const angle = (Math.atan2(nextY - y, nextX - x) * 180) / Math.PI + (order % 2 === 0 ? 0 : 180);
+    const turn = (angle * Math.PI) / 180;
+    return {
+      left: em((x + nextX) / 2 - CENTER[0] - (Math.cos(turn) * LINE_LENGTH) / 2),
+      top: em((y + nextY) / 2 - CENTER[1] - (Math.sin(turn) * LINE_LENGTH) / 2),
+      transformOrigin: "0 0",
+      "--angle": `${angle.toFixed(2)}deg`,
+      "--delay": `${(order * 0.025).toFixed(3)}s`,
+    } as CSSProperties;
+  })
+);
+const DOTS = PARTS.flatMap(([, corners], part) =>
+  corners.map(
+    ([x, y], index) =>
+      ({
+        left: em(x - CENTER[0]),
+        top: em(y - CENTER[1]),
+        "--delay": `${((part * corners.length + index) * 0.02).toFixed(2)}s`,
+      }) as CSSProperties
+  )
+);
 
 /** When the turn now on screen began, and when a loader was last on screen (ms, document timeline). */
 let turnStart: number | null = null;
@@ -118,9 +195,10 @@ export type PlivixLoaderProps = Omit<ComponentPropsWithoutRef<"span">, "children
 };
 
 /**
- * The Plivix logo as three 3D slabs that fly apart, whirl round and click back together, for loading
- * states. Set the size with a height class (h-8 to h-60); the width follows. Leave about half its height
- * free around it. People who prefer reduced motion see the still logo. Needs plivix-loader.css.
+ * The Plivix logo for loading states: its parts bounce as balls, land on a blueprint as the logo, then
+ * whirl round in 3D. Set the size with a height class (h-14 to h-60); the width follows. Leave about its
+ * own height free on every side. People who prefer reduced motion see the still logo. Needs
+ * plivix-loader.css.
  */
 export function PlivixLoader({ className, label = "Loading", ...props }: PlivixLoaderProps) {
   return (
@@ -131,19 +209,44 @@ export function PlivixLoader({ className, label = "Loading", ...props }: PlivixL
       aria-label={label}
       className={className ? `plivix-loader ${className}` : "plivix-loader"}
     >
-      <span className="plivix-loader-shadow" />
-      <span className="plivix-loader-scene">
-        {SLABS.map(({ name, slab }) => (
-          <span key={name} className={`plivix-loader-part plivix-loader-${name}`}>
-            <span className="plivix-loader-slab">
-              <span className="plivix-loader-front" style={slab.face} />
-              <span className="plivix-loader-back" style={slab.face} />
-              {slab.sides.map((side) => (
-                <span key={side.transform} className="plivix-loader-side" style={side} />
-              ))}
+      <span className="plivix-loader-ring" />
+      <span className="plivix-loader-flat">
+        {LINES.map((line) => (
+          <span key={`${line.left} ${line.top}`} className="plivix-loader-line" style={line} />
+        ))}
+        {BALLS.map(({ name, touch }) => (
+          <span key={name} className="plivix-loader-touch" style={touch} />
+        ))}
+        {BALLS.map(({ name, ball }) => (
+          <span key={name} className="plivix-loader-ball" style={ball}>
+            <span>
+              <span />
             </span>
           </span>
         ))}
+        {DOTS.map((dot) => (
+          <span key={`${dot.left} ${dot.top}`} className="plivix-loader-dot" style={dot} />
+        ))}
+      </span>
+      <span className="plivix-loader-solid">
+        <span className="plivix-loader-scene">
+          {SLABS.map(({ name, slab }) => (
+            <span key={name} className={`plivix-loader-cast plivix-loader-cast-${name}`}>
+              <span style={slab.cast} />
+            </span>
+          ))}
+          {SLABS.map(({ name, slab }) => (
+            <span key={name} className={`plivix-loader-part plivix-loader-${name}`}>
+              <span className="plivix-loader-slab">
+                <span className="plivix-loader-front" style={slab.face} />
+                <span className="plivix-loader-back" style={slab.face} />
+                {slab.sides.map((side) => (
+                  <span key={side.transform} className="plivix-loader-side" style={side} />
+                ))}
+              </span>
+            </span>
+          ))}
+        </span>
       </span>
     </span>
   );
