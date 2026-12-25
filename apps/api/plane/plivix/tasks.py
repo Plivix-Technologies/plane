@@ -8,6 +8,7 @@ from plane.db.models import Notification
 from plane.utils.exception_logger import log_exception
 
 from .models import PushDevice
+from .repeat import repeat_task  # noqa: F401  Celery finds the tasks of an app in this file
 from .web_push import send
 
 FIELD_NAMES = {

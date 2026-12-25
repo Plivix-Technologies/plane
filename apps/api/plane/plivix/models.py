@@ -65,3 +65,78 @@ class PushDevice(PlivixModel):
 
     class Meta:
         db_table = "plivix_push_devices"
+
+
+class Checklist(PlivixModel):
+    issue = models.ForeignKey("db.Issue", on_delete=models.CASCADE, related_name="plivix_checklists")
+    name = models.CharField(max_length=255, default="Checklist")
+    sort_order = models.FloatField(default=65535)
+
+    class Meta:
+        db_table = "plivix_checklists"
+        ordering = ("sort_order", "created_at")
+
+
+class ChecklistItem(PlivixModel):
+    checklist = models.ForeignKey(Checklist, on_delete=models.CASCADE, related_name="items")
+    name = models.CharField(max_length=500)
+    is_done = models.BooleanField(default=False)
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    sort_order = models.FloatField(default=65535)
+
+    class Meta:
+        db_table = "plivix_checklist_items"
+        ordering = ("sort_order", "created_at")
+
+
+class Repeat(PlivixModel):
+    """A task that comes back when it is done, with its dates moved on."""
+
+    class Unit(models.TextChoices):
+        DAY = "day"
+        WEEKDAY = "weekday"
+        WEEK = "week"
+        MONTH = "month"
+        YEAR = "year"
+
+    issue = models.OneToOneField("db.Issue", on_delete=models.CASCADE, related_name="plivix_repeat")
+    unit = models.CharField(max_length=10, choices=Unit.choices)
+    every = models.PositiveSmallIntegerField(default=1)
+    # False opens the same task again, True keeps it done and makes the next one
+    new_task = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "plivix_repeats"
+
+
+class Field(PlivixModel):
+    """A field that a space adds to its tasks."""
+
+    class Type(models.TextChoices):
+        TEXT = "text"
+        NUMBER = "number"
+        DATE = "date"
+        DROPDOWN = "dropdown"
+        CHECKBOX = "checkbox"
+        URL = "url"
+
+    project = models.ForeignKey("db.Project", on_delete=models.CASCADE, related_name="plivix_fields")
+    name = models.CharField(max_length=255)
+    type = models.CharField(max_length=10, choices=Type.choices)
+    # The choices of a dropdown: [{"id", "name", "color"}]
+    options = models.JSONField(default=list, blank=True)
+    sort_order = models.FloatField(default=65535)
+
+    class Meta:
+        db_table = "plivix_fields"
+        ordering = ("sort_order", "created_at")
+
+
+class FieldValue(models.Model):
+    field = models.ForeignKey(Field, on_delete=models.CASCADE, related_name="values")
+    issue = models.ForeignKey("db.Issue", on_delete=models.CASCADE, related_name="plivix_field_values")
+    value = models.JSONField()
+
+    class Meta:
+        db_table = "plivix_field_values"
+        constraints = [models.UniqueConstraint(fields=["field", "issue"], name="plivix_field_value_unique")]

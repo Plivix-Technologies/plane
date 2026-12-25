@@ -27,6 +27,7 @@ import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
+import { TaskBadges } from "@/components/plivix/list/task-badges";
 import { TaskTags } from "@/components/plivix/list/task-tags";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
@@ -141,6 +142,8 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
       </Tooltip>
 
       {displayProperties?.labels && <TaskTags labelIds={issue.label_ids ?? []} />}
+
+      <TaskBadges projectId={issue.project_id} issueId={issue.id} />
 
       <IssueProperties
         className="-mx-1 flex flex-wrap items-center gap-1 whitespace-nowrap text-tertiary"

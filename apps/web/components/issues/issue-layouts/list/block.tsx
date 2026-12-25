@@ -26,7 +26,8 @@ import { LabelSelect } from "@/components/dropdowns/label/label-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
 import { IssueProperties } from "@/components/issues/issue-layouts/properties";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
-import { useListColumns } from "@/components/plivix/list/columns";
+import { FieldCells, useListColumns } from "@/components/plivix/list/columns";
+import { TaskBadges } from "@/components/plivix/list/task-badges";
 import { TaskTags } from "@/components/plivix/list/task-tags";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -319,6 +320,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   {count}
                 </span>
               ))}
+              <TaskBadges projectId={issue.project_id} issueId={issue.id} />
               {displayProperties?.labels && <TaskTags labelIds={issue.label_ids ?? []} max={isPhone ? 2 : 3} />}
               {!isPhone && canEditIssueProperties && displayProperties?.labels && !issue.tempId && (
                 <div
@@ -362,6 +364,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
             columns={columns}
           />
         )}
+        {!issue.tempId && <FieldCells issueId={issue.id} disabled={!canEditIssueProperties} />}
         <div
           role="presentation"
           className="flex w-8 shrink-0 justify-end"

@@ -36,6 +36,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
+import { RepeatButton } from "./repeat-button";
 import { getTrackedTime } from "./tracked-time";
 
 /** A date reads as text until the mouse is on it. */
@@ -168,6 +169,11 @@ export const TaskDetailsGrid = observer(function TaskDetailsGrid(props: Props) {
             variant="pill-md"
             tooltipHeading="Due date"
             showTooltip
+          />
+          <RepeatButton
+            task={{ workspaceSlug, projectId, issueId }}
+            isDone={status?.group === "completed"}
+            disabled={disabled}
           />
         </Row>
         <Row icon={FlagOutline} label="Priority">

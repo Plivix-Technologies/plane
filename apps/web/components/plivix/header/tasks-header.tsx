@@ -62,6 +62,7 @@ import { useProjectView } from "@/hooks/store/use-project-view";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
 import useLocalStorage from "@/hooks/use-local-storage";
+import { RepeatWatcher } from "../list/repeat-watcher";
 import { ToolbarChip } from "./toolbar-chip";
 import { ViewTabs } from "./view-tabs";
 
@@ -169,6 +170,12 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
 
   return (
     <div className="flex w-full flex-col">
+      <RepeatWatcher
+        workspaceSlug={workspaceSlug}
+        projectId={projectId}
+        entityId={moduleId ?? cycleId ?? viewId}
+        storeType={storeType}
+      />
       <WorkItemsModal
         isOpen={isAnalyticsOpen}
         onClose={() => setIsAnalyticsOpen(false)}

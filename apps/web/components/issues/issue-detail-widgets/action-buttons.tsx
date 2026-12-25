@@ -17,6 +17,7 @@ import {
 } from "@plane/blocks/entity-detail";
 import { useTranslation } from "@plane/i18n";
 import type { TIssueServiceType, TWorkItemWidgets } from "@plane/types";
+import { AddChecklistButton } from "@/components/plivix/task/checklists";
 // local imports
 import { IssueAttachmentActionButton } from "./attachments";
 import { IssueLinksActionButton } from "./links";
@@ -57,6 +58,7 @@ export function IssueDetailWidgetActionButtons(props: Props) {
               disabled={disabled}
               issueServiceType={issueServiceType}
             />
+            <AddChecklistButton task={{ workspaceSlug, projectId, issueId }} disabled={disabled} />
           </EntityDetailWidgetToolbarGroup>
         )}
         {!hideWidgets?.includes("relations") && (

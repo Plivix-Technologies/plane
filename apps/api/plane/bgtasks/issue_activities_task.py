@@ -33,6 +33,8 @@ from plane.db.models import (
     EstimatePoint,
 )
 from plane.settings.redis import redis_instance
+from plane.plivix.models import Repeat
+from plane.plivix.repeat import repeat_task
 from plane.utils.exception_logger import log_exception
 from plane.utils.issue_relation_mapper import get_inverse_relation
 from plane.utils.uuid import is_valid_uuid
@@ -1646,6 +1648,9 @@ def issue_activity(
                 requested_data=requested_data,
                 current_instance=current_instance,
             )
+
+        if type == "issue.activity.updated" and Repeat.objects.filter(issue_id=issue_id).exists():
+            repeat_task.delay(str(issue_id), str(actor_id))
 
         return
     except Exception as e:

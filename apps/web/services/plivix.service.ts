@@ -26,6 +26,43 @@ export type TTeam = { id: string; name: string; color: string; member_ids: strin
 /** What a browser gives us to reach it when it is closed */
 export type TPushDevice = { endpoint: string; p256dh: string; auth: string };
 
+export type TChecklistItem = {
+  id: string;
+  name: string;
+  is_done: boolean;
+  assignee_id: string | null;
+  sort_order: number;
+};
+export type TChecklist = { id: string; name: string; sort_order: number; items: TChecklistItem[] };
+
+/** How a task comes back when it is done. `new_task` makes the next task instead of opening this one again. */
+export type TRepeat = { unit: "day" | "weekday" | "week" | "month" | "year"; every: number; new_task: boolean };
+
+export type TFieldType = "text" | "number" | "date" | "dropdown" | "checkbox" | "url";
+export type TFieldOption = { id: string; name: string; color: string };
+/** A field that a space adds to its tasks */
+export type TField = { id: string; name: string; type: TFieldType; options: TFieldOption[]; sort_order: number };
+export type TFieldValue = string | number | boolean | null;
+
+export type TTaskExtras = {
+  checklists: TChecklist[];
+  repeat: TRepeat | null;
+  values: Record<string, TFieldValue>;
+};
+
+/** The same for all tasks of a space: values by task and field, and done and total checklist items by task */
+export type TSpaceExtras = {
+  fields: TField[];
+  values: Record<string, Record<string, TFieldValue>>;
+  checklists: Record<string, [done: number, total: number]>;
+  repeating: string[];
+};
+
+export type TTaskRef = { workspaceSlug: string; projectId: string; issueId: string };
+
+const spaceUrl = (slug: string, projectId: string) => `/api/workspaces/${slug}/projects/${projectId}`;
+const taskUrl = (task: TTaskRef) => `${spaceUrl(task.workspaceSlug, task.projectId)}/issues/${task.issueId}`;
+
 class PlivixService extends APIService {
   constructor() {
     super(API_BASE_URL);
@@ -64,6 +101,44 @@ class PlivixService extends APIService {
     this.send<TTeam>(this.patch(`/api/workspaces/${slug}/teams/${id}/`, data));
 
   deleteTeam = (slug: string, id: string) => this.send<void>(this.delete(`/api/workspaces/${slug}/teams/${id}/`));
+
+  spaceExtras = (slug: string, projectId: string) =>
+    this.send<TSpaceExtras>(this.get(`${spaceUrl(slug, projectId)}/extras/`));
+
+  taskExtras = (task: TTaskRef) => this.send<TTaskExtras>(this.get(`${taskUrl(task)}/extras/`));
+
+  createChecklist = (task: TTaskRef, name: string) =>
+    this.send<TChecklist>(this.post(`${taskUrl(task)}/checklists/`, { name }));
+
+  updateChecklist = (task: TTaskRef, id: string, data: Partial<TChecklist>) =>
+    this.send<TChecklist>(this.patch(`${taskUrl(task)}/checklists/${id}/`, data));
+
+  deleteChecklist = (task: TTaskRef, id: string) => this.send<void>(this.delete(`${taskUrl(task)}/checklists/${id}/`));
+
+  createChecklistItem = (task: TTaskRef, checklistId: string, name: string) =>
+    this.send<TChecklistItem>(this.post(`${taskUrl(task)}/checklists/${checklistId}/items/`, { name }));
+
+  updateChecklistItem = (task: TTaskRef, checklistId: string, id: string, data: Partial<TChecklistItem>) =>
+    this.send<TChecklistItem>(this.patch(`${taskUrl(task)}/checklists/${checklistId}/items/${id}/`, data));
+
+  deleteChecklistItem = (task: TTaskRef, checklistId: string, id: string) =>
+    this.send<void>(this.delete(`${taskUrl(task)}/checklists/${checklistId}/items/${id}/`));
+
+  setRepeat = (task: TTaskRef, repeat: TRepeat) => this.send<TRepeat>(this.put(`${taskUrl(task)}/repeat/`, repeat));
+
+  removeRepeat = (task: TTaskRef) => this.send<void>(this.delete(`${taskUrl(task)}/repeat/`));
+
+  setFieldValue = (task: TTaskRef, fieldId: string, value: TFieldValue) =>
+    this.send<{ value: TFieldValue }>(this.put(`${taskUrl(task)}/fields/${fieldId}/`, { value }));
+
+  createField = (slug: string, projectId: string, data: Pick<TField, "name" | "type" | "options">) =>
+    this.send<TField>(this.post(`${spaceUrl(slug, projectId)}/fields/`, data));
+
+  updateField = (slug: string, projectId: string, id: string, data: Partial<TField>) =>
+    this.send<TField>(this.patch(`${spaceUrl(slug, projectId)}/fields/${id}/`, data));
+
+  deleteField = (slug: string, projectId: string, id: string) =>
+    this.send<void>(this.delete(`${spaceUrl(slug, projectId)}/fields/${id}/`));
 
   pushKey = () => this.send<{ public_key: string }>(this.get("/api/users/me/push-devices/"));
 
