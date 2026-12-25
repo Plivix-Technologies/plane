@@ -15,13 +15,14 @@ import { NETWORK_CHOICES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { EmojiPicker, Logo } from "@plane/blocks/emoji-icon-picker";
+import { EmojiPicker } from "@plane/blocks/emoji-icon-picker";
 import { setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { EFileAssetType } from "@plane/types";
 import type { IProject, IWorkspace } from "@plane/types";
 import { Select } from "@plane/blocks/select";
 import { renderFormattedDate } from "@plane/utils";
+import { SpaceAvatar } from "@/components/plivix/space-avatar";
 import { CoverImage } from "@/components/common/cover-image";
 import { ImagePickerPopover } from "@/components/core/image-picker-popover";
 import { TimezoneSelect } from "@/components/global";
@@ -100,6 +101,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
           title: t("toast.success"),
           message: t("project_settings.general.toast.success"),
         });
+        return undefined;
       })
       .catch((err) => {
         try {
@@ -189,13 +191,10 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
       return;
     }
 
-    if (project.identifier !== formData.identifier)
-      await projectService
-        .checkProjectIdentifierAvailability(workspaceSlug, payload.identifier ?? "")
-        .then(async (res) => {
-          if (res.exists) setError("identifier", { message: t("common.identifier_already_exists") });
-          else await handleUpdateChange(payload);
-        });
+    const isTaken =
+      project.identifier !== formData.identifier &&
+      (await projectService.checkProjectIdentifierAvailability(workspaceSlug, payload.identifier ?? "")).exists;
+    if (isTaken) setError("identifier", { message: t("common.identifier_already_exists") });
     else await handleUpdateChange(payload);
     setTimeout(() => {
       setIsLoading(false);
@@ -219,8 +218,8 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                   isOpen={isOpen}
                   handleToggle={(val: boolean) => setIsOpen(val)}
                   className="flex items-center justify-center"
-                  buttonClassName="flex size-[52px] shrink-0 items-center justify-center rounded-lg bg-layer-3/50"
-                  label={<Logo logo={value} size={28} />}
+                  buttonClassName="flex size-[52px] shrink-0 items-center justify-center rounded-lg bg-surface-1"
+                  label={<SpaceAvatar id={project.id} name={watch("name")} logo={value} size={36} />}
                   // TODO: fix types
                   onChange={(val: any) => {
                     let logoValue = {};
@@ -430,9 +429,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                     fieldLabel={t("common.project_timezone")}
                     errorMessage={errors.timezone?.message}
                     value={value}
-                    onChange={(value: string) => {
-                      onChange(value);
-                    }}
+                    onChange={onChange}
                     label={t("common.project_timezone")}
                     error={Boolean(errors.timezone)}
                     buttonClassName="!border-subtle !shadow-none font-medium rounded-md"

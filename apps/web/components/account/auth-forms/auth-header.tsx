@@ -126,9 +126,9 @@ type TAuthHeaderBase = {
 
 export function AuthHeaderBase(props: TAuthHeaderBase) {
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-h4-semibold text-primary">{props.header}</span>
-      <span className="text-h4-semibold text-placeholder">{props.subHeader}</span>
+    <div className="flex flex-col gap-1 text-center">
+      <span className="text-h3-semibold text-primary">{props.header}</span>
+      <span className="text-body-md-regular text-tertiary">{props.subHeader}</span>
     </div>
   );
 }

@@ -16,7 +16,7 @@ export function ViewTabs({ tabs, trailing }: { tabs: TViewTab[]; trailing?: Reac
           key={tab.key}
           type="button"
           aria-pressed={tab.isActive}
-          onClick={tab.onSelect}
+          onClick={() => !tab.isActive && tab.onSelect()}
           className={cn(
             "relative flex shrink-0 items-center gap-1.5 px-2 text-body-xs-medium whitespace-nowrap text-tertiary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-inset",
             tab.isActive &&

@@ -93,6 +93,29 @@
   }
 }
 
+/* Behind the card of the sign-in screens. */
+@layer components {
+  .plivix-auth {
+    background:
+      radial-gradient(60rem 36rem at 12% -8%, #d3cbff 0%, transparent 62%),
+      radial-gradient(52rem 34rem at 96% 108%, #e3ddff 0%, transparent 60%), #f6f4ff;
+  }
+
+  [data-theme*="dark"] .plivix-auth {
+    background:
+      radial-gradient(60rem 36rem at 12% -8%, #2c2163 0%, transparent 62%),
+      radial-gradient(52rem 34rem at 96% 108%, #241b52 0%, transparent 60%), #0f0d18;
+  }
+}
+
+/* A space or a person without a cover picture. */
+@layer components {
+  .plivix-cover {
+    background:
+      radial-gradient(28rem 14rem at 85% 0%, #7b68d9 0%, transparent 70%), linear-gradient(120deg, #2c2163, #4a3a99);
+  }
+}
+
 /* The frame around a workspace (top bar, rail, and sidebar) is indigo in every theme. */
 @layer components {
   .plivix-frame,

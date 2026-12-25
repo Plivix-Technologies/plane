@@ -358,7 +358,7 @@ export const TasksHeader = observer(function TasksHeader({ storeType }: { storeT
                     key={key}
                     label={label}
                     selected={layout === key}
-                    onClick={() => setDisplayFilters({ layout: key })}
+                    onClick={() => layout !== key && setDisplayFilters({ layout: key })}
                   />
                 ))}
               </MenuContent>

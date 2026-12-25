@@ -6,9 +6,9 @@
 
 export function AuthFormHeader({ title, description }: { title: string; description: string }) {
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-h4-semibold text-primary">{title}</span>
-      <span className="text-h4-semibold text-placeholder">{description}</span>
+    <div className="flex flex-col gap-1 text-center">
+      <span className="text-h3-semibold text-primary">{title}</span>
+      <span className="text-body-md-regular text-tertiary">{description}</span>
     </div>
   );
 }

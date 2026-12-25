@@ -15,7 +15,7 @@ type TCoverImageProps = {
   alt?: string;
   /** Additional className for the image or skeleton */
   className?: string;
-  /** Whether to show default image when src is null/undefined. If false, shows loading skeleton */
+  /** Whether to show default image when src is null/undefined. If false, shows Plivix's colours */
   showDefaultWhenEmpty?: boolean;
   /** Custom fallback URL to use instead of DEFAULT_COVER_IMAGE_URL */
   fallbackUrl?: string;
@@ -23,7 +23,7 @@ type TCoverImageProps = {
 
 /**
  * A reusable cover image component that handles:
- * - Loading states with skeleton
+ * - No picture: Plivix's own colours
  * - Static images (local assets)
  * - Uploaded images (processed through getFileURL)
  * - External URLs
@@ -39,9 +39,9 @@ export function CoverImage(props: TCoverImageProps) {
     ...restProps
   } = props;
 
-  // Show loading skeleton when src is undefined/null and we don't want to show default
+  // No picture chosen: Plivix's own colours
   if (!src && !showDefaultWhenEmpty) {
-    return <div className={cn("animate-pulse bg-layer-2", className)} />;
+    return <div className={cn("plivix-cover", className)} />;
   }
 
   const displayUrl = getCoverImageDisplayURL(src, fallbackUrl);

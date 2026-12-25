@@ -15,7 +15,7 @@ const OWN_CODE =
 const HAS_WORDS = /work item|project|module|cycle|state|label|intake|medium|page/i;
 
 /** The end of a count, such as `${count} modules` */
-const COUNTED = /^ (?:projects|modules|cycles|states|labels)$/;
+const COUNTED = /^ (?:projects|modules|cycles|states|labels|(?:sub-)?work items?)$/;
 
 /** A sentence or a title such as "Work items", never a code word such as "module" or a list of CSS classes. */
 const isReadByPeople = (text: string, isPartOfText: boolean) => {

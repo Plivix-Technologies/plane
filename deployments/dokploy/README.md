@@ -33,7 +33,11 @@ What Plivix added sits in its own files, so a newer Plane touches as little of i
   screens. Plane's own components call these.
 - `packages/i18n/src/core/plivix-words.ts`: Plane says project, module, cycle; the team reads space, list, sprint.
   The database and the API keep Plane's names, so `/api/v1` and the links to tasks stay the same.
-- `apps/api/plane/plivix`: folders, teams and the phones that get notifications, in tables that start with `plivix_`.
+- `apps/api/plane/plivix`: folders, teams, checklists, repeating tasks, custom fields and the phones that get
+  notifications, in tables that start with `plivix_` (migrations 0001 to 0004, which run on their own at a release).
+- Repeating tasks: when a task that repeats is done, the worker opens it again or makes a new copy (`repeat.py`). It is
+  started from `bgtasks/issue_activities_task.py`.
+- Reports, tab "Dashboard": `components/plivix/reports`. It counts the tasks that the person can open.
 - Notifications on phones: `web_push.py`. Its key comes from `SECRET_KEY`: with a new `SECRET_KEY`, people turn
   notifications on again.
 - `apps/web/public/sw.js` and `manifest.json`: the app on the Home Screen. `apps/android`: the Android app.
